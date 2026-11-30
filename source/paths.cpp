@@ -30,6 +30,8 @@ void init() {
 
 bool exists(const std::string& p) { struct stat st; return stat(p.c_str(), &st) == 0; }
 
+std::string corePath(const std::string& p) { return p.compare(0, 6, "sdmc:/") == 0 ? p.substr(5) : p; }
+
 std::string stem(const std::string& path) {
     size_t s = path.find_last_of("/|");   // también "x.zip|Juego.cue" (juego dentro de un comprimido)
     std::string f = (s == std::string::npos) ? path : path.substr(s + 1);

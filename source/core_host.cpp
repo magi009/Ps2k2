@@ -75,10 +75,13 @@ static bool RETRO_CALLCONV env_cb(unsigned cmd, void* data) {
     case RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
         ((retro_log_callback*)data)->log = core_log; return true;
     case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
+    case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY: {
         // ARMSX2 (parche de Main.cpp) usa esta carpeta tal cual: bios/, memcards/, sstates/, cache/, inis/
-        *(const char**)data = paths::root.c_str(); return true;
-    case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:
-        *(const char**)data = paths::root.c_str(); return true;
+        static std::string coreRoot;
+        coreRoot = paths::corePath(paths::root);
+        *(const char**)data = coreRoot.c_str();
+        return true;
+    }
     case RETRO_ENVIRONMENT_SET_HW_SHARED_CONTEXT:
     case RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME:
         return true;
@@ -262,7 +265,8 @@ bool CoreHost::loadGame(const std::string& path, std::string& error) {
     s_hwActive = false; s_hw = {}; s_negotiation = nullptr;
 
     retro_game_info gi = {};
-    gi.path = path_.c_str();
+    std::string corePath = paths::corePath(path_);
+    gi.path = corePath.c_str();
     if (!retro_load_game(biosOnly ? nullptr : &gi)) {
         error = biosOnly ? "El núcleo no pudo arrancar la BIOS (revisa logs/ps2k2.log)"
                          : "El núcleo no pudo cargar el juego (revisa logs/ps2k2.log)";

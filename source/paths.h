@@ -20,6 +20,9 @@ extern std::string root, bios, roms, memcards, states, screenshots, cheats, conf
 
 void init();
 bool exists(const std::string& p);
+// Ruta para el núcleo: sin el prefijo "sdmc:" (PCSX2 solo reconoce como absolutas las que empiezan por
+// '/', y libounce resuelve "/..." en la microSD igualmente)
+std::string corePath(const std::string& p);
 std::string stem(const std::string& path);          // "roms/RE2 (Disc 1).cue" -> "RE2 (Disc 1)"
 std::string ext(const std::string& path);
 std::string statePath(const std::string& stem, int slot);   // estado rápido (+ ".png" = su miniatura)           // en minúsculas, con punto

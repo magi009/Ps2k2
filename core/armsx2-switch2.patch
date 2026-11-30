@@ -662,10 +662,10 @@ index 0000000..73cb621
 +}
 diff --git a/common/Switch2/S2Jit.cpp b/common/Switch2/S2Jit.cpp
 new file mode 100644
-index 0000000..079b2a4
+index 0000000..76ddf1b
 --- /dev/null
 +++ b/common/Switch2/S2Jit.cpp
-@@ -0,0 +1,148 @@
+@@ -0,0 +1,159 @@
 +// SPDX-FileCopyrightText: 2026 Ps2k2
 +// SPDX-License-Identifier: GPL-3.0+
 +
@@ -716,13 +716,24 @@ index 0000000..079b2a4
 +		return nullptr;
 +	}
 +
-+	// Primera publicación completa: deja la zona RX mapeada y a cero, igual que en PSX-K2.
-+	rc = jitTransitionToExecutable(&s_jit);
-+	if (R_FAILED(rc))
++	// jitCreate ya deja la zona RX mapeada (RO, comando 65010) y el alias de RO para publicar (65013).
++	// La primera publicación completa de PSX-K2 serían cientos de MB por IPC y nunca se ejecuta código
++	// que no se haya publicado antes por tramos, así que solo se prueba una página. Si eso falla se
++	// intenta la transición completa y, si tampoco, se sigue sin JIT.
 +	{
-+		Console.Error("(S2Jit) jitTransitionToExecutable falló: 0x%x", rc);
-+		jitClose(&s_jit);
-+		return nullptr;
++		KaihenJitRange probe = {0, 0x1000};
++		rc = kaihenJitPublishRanges(&s_jit, &probe, 1);
++		if (R_FAILED(rc))
++		{
++			Console.Warning("(S2Jit) Publicación de prueba falló (0x%x); transición completa", rc);
++			rc = jitTransitionToExecutable(&s_jit);
++			if (R_FAILED(rc))
++			{
++				Console.Error("(S2Jit) jitTransitionToExecutable falló: 0x%x", rc);
++				jitClose(&s_jit);
++				return nullptr;
++			}
++		}
 +	}
 +
 +	s_rx_base = reinterpret_cast<uptr>(jitGetRxAddr(&s_jit));

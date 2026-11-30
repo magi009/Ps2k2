@@ -33,7 +33,8 @@ CFLAGS   := -g -Wall -O2 -ffunction-sections $(ARCH) $(DEFINES)
 CFLAGS   += $(INCLUDE)
 CXXFLAGS := $(CFLAGS) -std=gnu++17 -fno-exceptions -fno-rtti
 ASFLAGS  := -g $(ARCH)
-LDFLAGS   = -specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--gc-sections
+LDFLAGS   = -specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--gc-sections \
+            -Wl,--wrap=pthread_create
 
 # armsx2_core.o lo genera setup.sh: el núcleo entero (PCSX2 + dependencias) con solo retro_* globales.
 # -lnx enlaza libounce; -lEGL (libouncevk-gl) trae EGL/OpenGL y también Vulkan completo.
