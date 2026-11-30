@@ -428,6 +428,23 @@ index f8264f0..a063ddf 100644
  	// clang-format -off
  	[[maybe_unused]] __fi static void BeginCodeWrite() {}
  	[[maybe_unused]] __fi static void EndCodeWrite() {}
+diff --git a/common/Pcsx2Defs.h b/common/Pcsx2Defs.h
+index 1712066..f8dda24 100644
+--- a/common/Pcsx2Defs.h
++++ b/common/Pcsx2Defs.h
+@@ -23,6 +23,12 @@ static constexpr bool IsDebugBuild = true;
+ static constexpr bool IsDebugBuild = false;
+ #endif
+ 
++#if defined(__SWITCH__) && defined(__cplusplus)
++// [Ps2k2] newlib no declara timegm (la implementa common/Switch2/S2Misc.cpp)
++#include <ctime>
++extern "C" time_t timegm(struct tm* tm);
++#endif
++
+ #if defined(_M_ARM64) || defined(__aarch64__)
+ 	#define ARCH_ARM64
+ #elif defined(_M_X86) || defined(__x86_64__) || defined(__i386__)
 diff --git a/common/Semaphore.cpp b/common/Semaphore.cpp
 index 8bb2e79..3b377cb 100644
 --- a/common/Semaphore.cpp
@@ -1637,7 +1654,7 @@ index 18d4ba5..227e945 100644
  
  u32 PS2CLK = PS2CLK_DEFAULT;
 diff --git a/pcsx2/CMakeLists.txt b/pcsx2/CMakeLists.txt
-index 6bc1bb8..e85eae5 100644
+index 6bc1bb8..2ca4d0b 100644
 --- a/pcsx2/CMakeLists.txt
 +++ b/pcsx2/CMakeLists.txt
 @@ -409,7 +409,7 @@ set(pcsx2DEV9Sources
@@ -1675,7 +1692,7 @@ index 6bc1bb8..e85eae5 100644
  	arm64/AsmHelpers.cpp
  	arm64/BlockLut-arm64.cpp
  	arm64/FPU-divunit-arm64.cpp
-@@ -1859,6 +1860,20 @@ set_source_files_properties(GS/GSCacheFile.cpp PROPERTIES
+@@ -1859,6 +1860,23 @@ set_source_files_properties(GS/GSCacheFile.cpp PROPERTIES
  	OBJECT_DEPENDS "${ARMSX2_GS_CACHE_ID_DIR}/gs_cache_build_id.h;${ARMSX2_GS_CACHE_ID_DIR}/gs_key_layout_id.h"
  	INCLUDE_DIRECTORIES "${ARMSX2_GS_CACHE_ID_DIR}")
  
@@ -1691,12 +1708,15 @@ index 6bc1bb8..e85eae5 100644
 +		Switch2/Switch2Stubs.cpp
 +		Android/AndroidPcapStubs.cpp)
 +	target_compile_definitions(PCSX2_FLAGS INTERFACE PCSX2_NO_SDL PCSX2_NO_CUBEB)
++	# La red del DEV9 usa sockets BSD: libnx los tiene, pero le faltan piezas de un POSIX completo
++	# (compat/ps2k2_net_compat.h de Ps2k2, en la ruta de cabeceras del toolchain).
++	set_source_files_properties(${pcsx2DEV9Sources} PROPERTIES COMPILE_OPTIONS "-include;ps2k2_net_compat.h")
 +endif()
 +
  # common Sources
  target_sources(PCSX2 PRIVATE
  	${pcsx2CDVDSources}
-@@ -1925,13 +1940,13 @@ target_link_libraries(PCSX2_FLAGS INTERFACE
+@@ -1925,13 +1943,13 @@ target_link_libraries(PCSX2_FLAGS INTERFACE
  	libchdr
  	libzip::zip
  	cpuinfo
@@ -1712,7 +1732,7 @@ index 6bc1bb8..e85eae5 100644
  	ZLIB::ZLIB
  	LZ4::LZ4
  	SoundTouch::SoundTouch
-@@ -1971,7 +1986,7 @@ if(WIN32)
+@@ -1971,7 +1989,7 @@ if(WIN32)
  		dwmapi.lib
  		OneCore.lib
  	)
@@ -1754,6 +1774,24 @@ index 7c64e67..3083ee7 100644
  
  void* GSAllocateWrappedMemory(size_t size, size_t repeat)
  {
+diff --git a/pcsx2/GS/Renderers/Common/GSFramebufferFetchPolicy.h b/pcsx2/GS/Renderers/Common/GSFramebufferFetchPolicy.h
+index 0a7cd62..8ba4ff9 100644
+--- a/pcsx2/GS/Renderers/Common/GSFramebufferFetchPolicy.h
++++ b/pcsx2/GS/Renderers/Common/GSFramebufferFetchPolicy.h
+@@ -296,10 +296,10 @@ static_assert(!DecideVulkanFramebufferFetch({.roaa_available = true, .is_adreno
+ // No extension, and the user's setting: both outrank everything, on every vendor.
+ static_assert(!DecideVulkanFramebufferFetch({.is_mali = true}).enabled);
+ static_assert(!DecideVulkanFramebufferFetch(
+-	{.roaa_available = true, .is_mali = true, .user_disabled = true})
++	{.roaa_available = true, .user_disabled = true, .is_mali = true})
+ 				   .enabled);
+-static_assert(!DecideVulkanFramebufferFetch({.roaa_available = true, .is_mali = true,
+-	.user_disabled = true, .force_mali_fetch_key = true})
++static_assert(!DecideVulkanFramebufferFetch({.roaa_available = true, .user_disabled = true,
++	.is_mali = true, .force_mali_fetch_key = true})
+ 				   .enabled);
+ 
+ // Deny list: an unnamed vendor gets the fast path on Android, which keeps PowerVR and others off the
 diff --git a/pcsx2/GS/Renderers/HW/GSRendererHWMultiISA.cpp b/pcsx2/GS/Renderers/HW/GSRendererHWMultiISA.cpp
 index a014b6c..af0a1b7 100644
 --- a/pcsx2/GS/Renderers/HW/GSRendererHWMultiISA.cpp
@@ -2230,6 +2268,32 @@ index 9d36f98..f38bf48 100644
  	// sys_icache_invalidate (via HostSys::FlushInstructionCache) is the only
  	// interface that stays correct under iOS dual-map and Legacy W^X, so touched
  	// lines are coalesced into runs, one call per run. A run also invalidates
+diff --git a/pcsx2/arm64/FPU-divunit-arm64.cpp b/pcsx2/arm64/FPU-divunit-arm64.cpp
+index 5ced537..2b31c20 100644
+--- a/pcsx2/arm64/FPU-divunit-arm64.cpp
++++ b/pcsx2/arm64/FPU-divunit-arm64.cpp
+@@ -8,7 +8,7 @@ namespace Interpreter {
+ namespace OpcodeImpl {
+ namespace COP1 {
+ 
+-#if defined(__aarch64__) && (defined(__clang__) || defined(__GNUC__))
++#if defined(__aarch64__) && defined(__clang__) // [Ps2k2] GCC: más de 30 operandos en el asm; forma portable
+ /*	The same recurrence with nothing on the digit-to-digit path but the
+ 	carry-save add and one compare. The loop is bound by the integer pipes,
+ 	not by its chain -- every form of it issues three to four instructions a
+diff --git a/pcsx2/arm64/FPU-divunit-arm64.h b/pcsx2/arm64/FPU-divunit-arm64.h
+index 8d80bb2..6117161 100644
+--- a/pcsx2/arm64/FPU-divunit-arm64.h
++++ b/pcsx2/arm64/FPU-divunit-arm64.h
+@@ -15,7 +15,7 @@ namespace COP1 {
+ // FPU.cpp is the reference; eeDivideSignificandArm64() is the same recurrence
+ // written for the pipes it runs on, and EeFpuDivUnitArm64Form holds the two
+ // to each other. The arm64 form is defined in FPU-divunit-arm64.cpp.
+-#if defined(__aarch64__) && (defined(__clang__) || defined(__GNUC__))
++#if defined(__aarch64__) && defined(__clang__) // [Ps2k2] GCC: más de 30 operandos en el asm; forma portable
+ #define EE_DIVUNIT_ARM64 1
+ u32 eeDivideSignificandArm64(u32 sma, u32 smb, u64 T2, u32 T);
+ #else
 diff --git a/pcsx2/arm64/RecStubs.cpp b/pcsx2/arm64/RecStubs.cpp
 index f1cd6bf..7cfad4c 100644
 --- a/pcsx2/arm64/RecStubs.cpp
@@ -2483,6 +2547,54 @@ index 2148e50..8c988e3 100644
  	armReloadCycleDelta();
  	// preserve_most seam — emits nothing; see vtlbSoftmemRead.
  	armReloadEEPinsAfterPreserveMostCall();
+diff --git a/pcsx2/arm64/vuaot/VuAotDecode.cpp b/pcsx2/arm64/vuaot/VuAotDecode.cpp
+index 437ff5f..bd7cb3b 100644
+--- a/pcsx2/arm64/vuaot/VuAotDecode.cpp
++++ b/pcsx2/arm64/vuaot/VuAotDecode.cpp
+@@ -264,6 +264,25 @@ namespace vuaot
+ 		// pthread_create. The pointer is constant-initialised (nullptr), so the lookup
+ 		// needs no per-access TLS init guard; a thread_local holder allocates the
+ 		// zeroed table on a thread's first lookup and frees it when the thread exits.
++		// [Ps2k2] El dueño de la tabla va fuera de la función: GCC 15 se cae (ICE) con una clase local
++		// cuyo destructor toca el thread_local de la función plantilla que la contiene.
++		template <typename Entry>
++		struct MemoOwner
++		{
++			Entry*& slot;
++			Entry* table;
++			explicit MemoOwner(Entry*& s)
++				: slot(s)
++				, table(new Entry[4096]()) // (value-initialised: every key 0)
++			{
++			}
++			~MemoOwner()
++			{
++				slot = nullptr;
++				delete[] table;
++			}
++		};
++
+ 		template <typename T, T (*Decode)(u32)>
+ 		const T& Memo(u32 code)
+ 		{
+@@ -276,16 +295,7 @@ namespace vuaot
+ 			Entry* table = t_table;
+ 			if (table == nullptr) [[unlikely]]
+ 			{
+-				struct Owner
+-				{
+-					Entry* table = new Entry[4096](); // (value-initialised: every key 0)
+-					~Owner()
+-					{
+-						t_table = nullptr;
+-						delete[] table;
+-					}
+-				};
+-				static thread_local Owner owner;
++				static thread_local MemoOwner<Entry> owner(t_table);
+ 				table = t_table = owner.table;
+ 			}
+ 			Entry& e = table[(code ^ (code >> 12) ^ (code >> 24)) & 4095];
 diff --git a/pcsx2/vtlb.cpp b/pcsx2/vtlb.cpp
 index 39153a5..f8637d3 100644
 --- a/pcsx2/vtlb.cpp
