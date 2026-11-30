@@ -337,6 +337,55 @@ index a81bae4..df15dbf 100644
  	# libcurl-based HTTPDownloader (Android uses HTTPDownloaderAndroid instead)
  	target_sources(common PRIVATE
  		HTTPDownloaderCurl.cpp
+diff --git a/common/CrashHandler.cpp b/common/CrashHandler.cpp
+index d10286b..e142946 100644
+--- a/common/CrashHandler.cpp
++++ b/common/CrashHandler.cpp
+@@ -176,6 +176,22 @@ void CrashHandler::WriteDumpForCaller()
+ 	WriteMinidumpAndCallstack(nullptr);
+ }
+ 
++#elif defined(__SWITCH__)
++
++// [Ps2k2] Horizon no tiene señales: un fallo lo recoge el sistema (o kaiHEN) y no hay nada que instalar.
++bool CrashHandler::Install()
++{
++	return false;
++}
++
++void CrashHandler::SetWriteDirectory(std::string_view dump_directory)
++{
++}
++
++void CrashHandler::WriteDumpForCaller()
++{
++}
++
+ #else
+ 
+ #include <signal.h>
+diff --git a/common/CrashHandler.h b/common/CrashHandler.h
+index bac3beb..a3d6729 100644
+--- a/common/CrashHandler.h
++++ b/common/CrashHandler.h
+@@ -3,7 +3,7 @@
+ 
+ #include <string_view>
+ 
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__SWITCH__)
+ #include <csignal>
+ #endif
+ 
+@@ -13,7 +13,7 @@ namespace CrashHandler
+ 	void SetWriteDirectory(std::string_view dump_directory);
+ 	void WriteDumpForCaller();
+ 
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__SWITCH__)
+ 	// Allow crash handler to be invoked from a signal. Logs what it can, writes
+ 	// "Aborting application." to stderr, and returns having put back the
+ 	// action installed before our handlers, so that the retried instruction
 diff --git a/common/HostSys.h b/common/HostSys.h
 index f8264f0..a063ddf 100644
 --- a/common/HostSys.h
@@ -795,10 +844,10 @@ index 0000000..2be9377
 +} // namespace S2Jit
 diff --git a/common/Switch2/S2Misc.cpp b/common/Switch2/S2Misc.cpp
 new file mode 100644
-index 0000000..9281470
+index 0000000..311f2c7
 --- /dev/null
 +++ b/common/Switch2/S2Misc.cpp
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,185 @@
 +// SPDX-FileCopyrightText: 2026 Ps2k2
 +// SPDX-License-Identifier: GPL-3.0+
 +//
@@ -955,6 +1004,34 @@ index 0000000..9281470
 +{
 +	return 0;
 +}
++}
++
++// Interfaces de red: Horizon no las enumera con getifaddrs. El DEV9 (adaptador de red de la PS2) ve
++// que no hay ninguna y sigue sin red.
++#include <ifaddrs.h>
++extern "C" {
++int getifaddrs(struct ifaddrs** ifap)
++{
++	if (ifap)
++		*ifap = nullptr;
++	errno = ENOSYS;
++	return -1;
++}
++
++void freeifaddrs(struct ifaddrs* ifa)
++{
++}
++
++unsigned int if_nametoindex(const char* ifname)
++{
++	return 0;
++}
++}
++
++// Bloqueo de ficheros: en Switch 2 solo hay un proceso usando la microSD, así que siempre se concede.
++extern "C" int flock(int fd, int operation)
++{
++	return 0;
 +}
 diff --git a/common/Switch2/S2Threads.cpp b/common/Switch2/S2Threads.cpp
 new file mode 100644

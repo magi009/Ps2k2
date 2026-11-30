@@ -43,7 +43,8 @@ foreach(_dir IN LISTS ENV{PS2K2_EXTRA_INC})
 endforeach()
 
 # -mtp=soft: el puntero de hilo lo da libounce (TLS en software), igual que PSX-K2.
-set(_S2_FLAGS "${_S2_CPU} -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ ${_S2_INC}")
+# IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS: el ImGui del núcleo no intenta abrir URLs con fork/exec.
+set(_S2_FLAGS "${_S2_CPU} -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS ${_S2_INC}")
 set(CMAKE_C_FLAGS_INIT "${_S2_FLAGS}")
 set(CMAKE_CXX_FLAGS_INIT "${_S2_FLAGS}")
 set(CMAKE_ASM_FLAGS_INIT "${_S2_FLAGS}")

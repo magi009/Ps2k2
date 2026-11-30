@@ -35,23 +35,46 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           cmake --version | head -1
 
-      - name: Caché de dependencias del núcleo
-        uses: actions/cache@v4
+      - name: Restaurar caché de dependencias del núcleo
+        id: deps-cache
+        uses: actions/cache/restore@v4
         with:
           path: /opt/ps2k2-deps
-          key: deps-${{ hashFiles('deps/build-deps.sh', 'cmake/**', 'core/ARMSX2_COMMIT') }}
+          key: deps-${{ hashFiles('deps/build-deps.sh', 'core/ARMSX2_COMMIT') }}-${{ github.run_id }}
+          restore-keys: deps-${{ hashFiles('deps/build-deps.sh', 'core/ARMSX2_COMMIT') }}-
 
-      - name: Caché de ccache
-        uses: actions/cache@v4
+      - name: Restaurar caché de ccache
+        uses: actions/cache/restore@v4
         with:
           path: /opt/ps2k2-ccache
           key: ccache-${{ github.run_id }}
           restore-keys: ccache-
 
-      - name: Preparar (ounce-devkit, dependencias, núcleo ARMSX2, ImGui)
+      - name: Dependencias (ounce-devkit, zlib, png, jpeg, zstd, lz4, webp, freetype, plutosvg, shaderc)
         run: |
           mkdir -p ci-logs
+          bash ./setup.sh deps 2>&1 | tee ci-logs/deps.log
+
+      # Se guarda aunque luego falle el núcleo: así no se recompilan en cada intento
+      - name: Guardar caché de dependencias
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /opt/ps2k2-deps
+          key: deps-${{ hashFiles('deps/build-deps.sh', 'core/ARMSX2_COMMIT') }}-${{ github.run_id }}
+
+      - name: Núcleo ARMSX2 e interfaz
+        run: |
+          ccache -z || true
           bash ./setup.sh 2>&1 | tee ci-logs/setup.log
+          ccache -s || true
+
+      - name: Guardar caché de ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /opt/ps2k2-ccache
+          key: ccache-${{ github.run_id }}
 
       - name: Compilar
         run: |

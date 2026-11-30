@@ -7,6 +7,7 @@
 #   4) núcleo libretro de ARMSX2 -> third_party/lib/armsx2_core.o (un objeto, solo retro_* globales)
 #   5) interfaz: Dear ImGui, stb, shaders SPIR-V, libarchive
 # Variables útiles: JOBS (hilos), PS2K2_DEPS (prefijo de dependencias, se puede cachear).
+# `./setup.sh deps` hace solo los pasos 0-3 (para guardar la caché de dependencias aparte en el CI).
 set -euo pipefail
 cd "$(dirname "$0")"
 TOP="$PWD"
@@ -87,6 +88,7 @@ echo "ARMSX2 $ARMSX2_COMMIT parcheado para Switch 2"
 # 3) Dependencias del núcleo (se pueden cachear entre compilaciones)
 export PS2K2_DEPS_PREFIX="${PS2K2_DEPS:-$TOP/third_party/deps}"
 bash deps/build-deps.sh "$PS2K2_DEPS_PREFIX" "$A"
+if [ "${1:-}" = "deps" ]; then echo "Dependencias listas."; exit 0; fi
 
 # 4) Núcleo ARMSX2 (libretro) -> un objeto reubicable
 B=third_party/armsx2-build
