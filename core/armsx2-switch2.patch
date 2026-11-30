@@ -212,6 +212,27 @@ index 81d5721..98658c7 100644
  #else
  	cpuinfo_log_error("operating system is not supported in cpuinfo");
  #endif
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 04211da..04db9a3 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -64,6 +64,8 @@ if(ENABLE_TESTS)
+ endif()
+ 
+ # gsrunner
++# Ps2k2: en Switch 2 solo se compila el núcleo libretro (los runners y frontends usan SDL y ejecutables).
++if(NOT SWITCH2)
+ if(ENABLE_GSRUNNER)
+ 	add_subdirectory(pcsx2-gsrunner)
+ else()
+@@ -103,6 +105,7 @@ if(UNIX AND NOT APPLE)
+ 		add_subdirectory(pcsx2-sdl EXCLUDE_FROM_ALL)
+ 	endif()
+ endif()
++endif()
+ 
+ # libretro core (armsx2_libretro.so) — opt-in only. When ENABLE_LIBRETRO is OFF
+ # (the default) the subdirectory is not added at all, so neither the target nor
 diff --git a/cmake/BuildParameters.cmake b/cmake/BuildParameters.cmake
 index 31df0dc..9b0fb17 100644
 --- a/cmake/BuildParameters.cmake
