@@ -109,9 +109,34 @@ CORE_O=$(find "$B" -name 'armsx2_libretro_switch2.o' | head -1)
 
 # Solo las funciones retro_* quedan globales (lo que hace link.T en Linux): el resto del núcleo
 # (ImGui 1.92, fmt, zstd, zlib, los punteros vkXxx...) no puede chocar con el frontend.
-aarch64-none-elf-nm -g --defined-only "$CORE_O" | awk '{print $3}' | grep -E '^retro_' | sort -u > third_party/core-keep.txt
-echo "símbolos exportados por el núcleo: $(wc -l < third_party/core-keep.txt)"
-aarch64-none-elf-objcopy --keep-global-symbols=third_party/core-keep.txt "$CORE_O" third_party/lib/armsx2_core.o
+# Ojo con las plantillas: GCC las emite en grupos COMDAT y el enlazador se queda con la primera copia de
+# cada grupo. Las de la biblioteca estándar (std::, __gnu_cxx::) se dejan globales para que se unan con
+# las de libstdc++ y del frontend; el resto de símbolos débiles se renombran (ps2k2c.*) para que sus
+# grupos no coincidan con nada de fuera, y luego todo se vuelve local.
+python3 - "$CORE_O" third_party/core-keep.txt third_party/core-rename.txt <<'PY'
+import re, subprocess, sys
+core, keep_path, ren_path = sys.argv[1:4]
+nm = subprocess.run(["aarch64-none-elf-nm", "--defined-only", "-g", core], capture_output=True, text=True, check=True).stdout
+std = re.compile(r'^_Z(?:N|NK)?(?:St|Sa|Ss|Si|So|Sd|9__gnu_cxx|10__cxxabiv1)|^_ZT[ISVT]St|^_ZT[ISV]N(?:St|9__gnu_cxx)|^_ZGVZN?K?St')
+keep, ren = [], []
+for line in nm.splitlines():
+    parts = line.split()
+    if len(parts) != 3:
+        continue
+    _, typ, name = parts
+    if name.startswith("retro_"):
+        keep.append(name)
+    elif typ in "WVuw" and std.match(name):
+        keep.append(name)
+    elif typ in "WVuw":
+        ren.append(f"{name} ps2k2c.{name}")
+open(keep_path, "w").write("\n".join(sorted(set(keep))) + "\n")
+open(ren_path, "w").write("\n".join(ren) + "\n")
+print(f"núcleo: {sum(1 for k in keep if k.startswith('retro_'))} retro_*, {len(keep)} globales en total, {len(ren)} débiles renombrados")
+PY
+aarch64-none-elf-objcopy --redefine-syms=third_party/core-rename.txt "$CORE_O" third_party/lib/armsx2_core.tmp.o
+aarch64-none-elf-objcopy --keep-global-symbols=third_party/core-keep.txt third_party/lib/armsx2_core.tmp.o third_party/lib/armsx2_core.o
+rm -f third_party/lib/armsx2_core.tmp.o
 echo "símbolos que el núcleo pide al frontend/sistema:"
 aarch64-none-elf-nm -u third_party/lib/armsx2_core.o | awk '{print $2}' | grep -vE '^(_Z|__aeabi)' | sort -u | tr '\n' ' ' | head -c 4000; echo
 cp "$A/3rdparty/libretro/libretro.h" "$A/3rdparty/libretro/libretro_vulkan.h" third_party/kaihen/include/ 2>/dev/null || true
