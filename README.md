@@ -10,7 +10,7 @@ Es el hermano de [PSX-K2](https://github.com/magi009/PSXK2) (PS1): comparte su i
 | Memoria | Sin fastmem (Horizon no permite espejos): camino **vtlb** de PCSX2 |
 | GS | **Vulkan** con el contexto del frontend (OunceVK), igual que Beetle en PSX-K2 |
 | Interfaz | La de PSX-K2: biblioteca con portadas, botón Load con estados y miniaturas, .zip/.rar/.7z, filtros y efectos, protección de rendimiento |
-| Estado | **En desarrollo.** Primer hito: arrancar la BIOS de PS2 |
+| Estado | **En desarrollo.** Compila entero en GitHub Actions; pendiente de la primera prueba en consola (hito: arrancar la BIOS de PS2) |
 
 ## Cómo está hecho
 
@@ -24,6 +24,10 @@ Es el hermano de [PSX-K2](https://github.com/magi009/PSXK2) (PS1): comparte su i
     bloque de RAM (modo manual de PCSX2).
   - Sin SDL, cubeb, curl ni pcap. Vulkan llega del frontend (`ps2k2_vk_get_instance_proc_addr`).
   - cpuinfo describe la CPU de Switch 2 (Cortex-A78C) a mano.
+  - Se compila con GCC (devkitA64). ARMSX2 exige clang por `preserve_most` en las rutas lentas del vtlb: aquí el
+    JIT llama a unos puentes en ensamblador que guardan x9-x15 (`arm64/VtlbSlowPath-arm64.cpp`), mismo contrato.
+  - Hilos: cada hilo del núcleo (EE, GS, VU1, IOP) se fija a su propio núcleo de CPU; todos los hilos del proceso
+    tienen al menos 4 MB de pila (`-Wl,--wrap=pthread_create`, libounce da 128 KB).
 - `deps/build-deps.sh` — zlib, libpng, libjpeg-turbo, zstd, lz4, libwebp, freetype, plutovg/plutosvg y shaderc
   para Switch 2 (mismas versiones que el CI de ARMSX2).
 - `setup.sh` — compila el núcleo con CMake (`cmake/switch2-toolchain.cmake`) como **un único objeto reubicable**
