@@ -1,0 +1,2111 @@
+diff --git a/3rdparty/cpuinfo/CMakeLists.txt b/3rdparty/cpuinfo/CMakeLists.txt
+index 6bb4687..97c806e 100644
+--- a/3rdparty/cpuinfo/CMakeLists.txt
++++ b/3rdparty/cpuinfo/CMakeLists.txt
+@@ -108,7 +108,7 @@ IF(NOT CMAKE_SYSTEM_NAME)
+       "Target operating system is not specified. "
+       "cpuinfo will compile, but cpuinfo_initialize() will always fail.")
+   SET(CPUINFO_SUPPORTED_PLATFORM FALSE)
+-ELSEIF(NOT CMAKE_SYSTEM_NAME MATCHES "^(Windows|WindowsStore|CYGWIN|MSYS|Darwin|Linux|Android|FreeBSD|Emscripten)$")
++ELSEIF(NOT CMAKE_SYSTEM_NAME MATCHES "^(Windows|WindowsStore|CYGWIN|MSYS|Darwin|Linux|Android|FreeBSD|Emscripten|Switch2)$")
+   IF(${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.14" AND NOT IS_APPLE_OS)
+     MESSAGE(WARNING
+       "Target operating system \"${CMAKE_SYSTEM_NAME}\" is not supported in cpuinfo. "
+@@ -159,6 +159,10 @@ ENDIF()
+ 
+ # ---[ cpuinfo library
+ SET(CPUINFO_SRCS src/api.c src/cache.c src/init.c src/log.c)
++# Ps2k2: Nintendo Switch 2 (Horizon), descrita a mano en src/arm/switch2/init.c
++IF(CMAKE_SYSTEM_NAME STREQUAL "Switch2")
++  LIST(APPEND CPUINFO_SRCS src/arm/switch2/init.c)
++ENDIF()
+ 
+ IF(CPUINFO_SUPPORTED_PLATFORM)
+   IF(NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten" AND (CPUINFO_TARGET_PROCESSOR MATCHES "^(i[3-6]86|AMD64|x86(_64)?)$" OR IOS_ARCH MATCHES "^(i386|x86_64)$"))
+diff --git a/3rdparty/cpuinfo/src/arm/switch2/init.c b/3rdparty/cpuinfo/src/arm/switch2/init.c
+new file mode 100644
+index 0000000..392e71d
+--- /dev/null
++++ b/3rdparty/cpuinfo/src/arm/switch2/init.c
+@@ -0,0 +1,159 @@
++/* Ps2k2: cpuinfo para Nintendo Switch 2 (Horizon).
++ *
++ * Horizon no expone /proc ni sysctl. La CPU es fija (Cortex-A78C, un solo clúster), así que se
++ * describe a mano. Los núcleos se cuentan con la máscara de núcleos que el sistema da al proceso
++ * (svcGetInfo InfoType_CoreMask), que es lo que de verdad puede usar el emulador. */
++
++#include <stdint.h>
++#include <stdlib.h>
++#include <string.h>
++
++#include <switch.h>
++
++#include <cpuinfo.h>
++#include <cpuinfo/internal-api.h>
++#include <cpuinfo/log.h>
++
++#define PS2K2_MIDR_CORTEX_A78C UINT32_C(0x410FD4B0)
++#define PS2K2_MAX_CORES 8
++
++struct cpuinfo_arm_isa cpuinfo_isa = {
++	.atomics = true,
++	.rdm = true,
++	.fp16arith = true,
++	.dot = true,
++	.jscvt = true,
++	.fcma = true,
++	.aes = true,
++	.sha1 = true,
++	.sha2 = true,
++	.pmull = true,
++	.crc32 = true,
++};
++
++static uint32_t switch2_core_count(void)
++{
++	u64 mask = 0;
++	if (R_FAILED(svcGetInfo(&mask, InfoType_CoreMask, CUR_PROCESS_HANDLE, 0)) || mask == 0)
++		return 3;
++	uint32_t n = (uint32_t)__builtin_popcountll(mask);
++	if (n == 0)
++		n = 1;
++	if (n > PS2K2_MAX_CORES)
++		n = PS2K2_MAX_CORES;
++	return n;
++}
++
++static void fill_cache(struct cpuinfo_cache* c, uint32_t size, uint32_t assoc, uint32_t line, uint32_t start,
++	uint32_t count, uint32_t flags)
++{
++	c->size = size;
++	c->associativity = assoc;
++	c->line_size = line;
++	c->partitions = 1;
++	c->sets = size / (assoc * line);
++	c->flags = flags;
++	c->processor_start = start;
++	c->processor_count = count;
++}
++
++void cpuinfo_arm_switch2_init(void)
++{
++	const uint32_t n = switch2_core_count();
++
++	struct cpuinfo_processor* processors = calloc(n, sizeof(struct cpuinfo_processor));
++	struct cpuinfo_core* cores = calloc(n, sizeof(struct cpuinfo_core));
++	struct cpuinfo_cluster* clusters = calloc(1, sizeof(struct cpuinfo_cluster));
++	struct cpuinfo_package* packages = calloc(1, sizeof(struct cpuinfo_package));
++	struct cpuinfo_uarch_info* uarchs = calloc(1, sizeof(struct cpuinfo_uarch_info));
++	struct cpuinfo_cache* l1i = calloc(n, sizeof(struct cpuinfo_cache));
++	struct cpuinfo_cache* l1d = calloc(n, sizeof(struct cpuinfo_cache));
++	struct cpuinfo_cache* l2 = calloc(n, sizeof(struct cpuinfo_cache));
++	struct cpuinfo_cache* l3 = calloc(1, sizeof(struct cpuinfo_cache));
++	if (!processors || !cores || !clusters || !packages || !uarchs || !l1i || !l1d || !l2 || !l3)
++	{
++		cpuinfo_log_error("Switch 2: sin memoria para describir la CPU");
++		free(processors); free(cores); free(clusters); free(packages); free(uarchs);
++		free(l1i); free(l1d); free(l2); free(l3);
++		return;
++	}
++
++	/* Frecuencia nominal de los núcleos de juego de Switch 2 (para ordenar clústeres; hay uno). */
++	const uint64_t freq = UINT64_C(998400000);
++
++	strncpy(packages[0].name, "NVIDIA T239 (Cortex-A78C)", CPUINFO_PACKAGE_NAME_MAX - 1);
++	packages[0].processor_start = 0;
++	packages[0].processor_count = n;
++	packages[0].core_start = 0;
++	packages[0].core_count = n;
++	packages[0].cluster_start = 0;
++	packages[0].cluster_count = 1;
++
++	clusters[0].processor_start = 0;
++	clusters[0].processor_count = n;
++	clusters[0].core_start = 0;
++	clusters[0].core_count = n;
++	clusters[0].cluster_id = 0;
++	clusters[0].package = &packages[0];
++	clusters[0].vendor = cpuinfo_vendor_arm;
++	clusters[0].uarch = cpuinfo_uarch_cortex_a78;
++	clusters[0].midr = PS2K2_MIDR_CORTEX_A78C;
++	clusters[0].frequency = freq;
++
++	uarchs[0].uarch = cpuinfo_uarch_cortex_a78;
++	uarchs[0].midr = PS2K2_MIDR_CORTEX_A78C;
++	uarchs[0].processor_count = n;
++	uarchs[0].core_count = n;
++
++	/* A78C: L1 64 KB + 64 KB, L2 privada de 512 KB; L3 compartida (4 MB en T239). */
++	fill_cache(l3, 4 * 1024 * 1024, 16, 64, 0, n, CPUINFO_CACHE_INCLUSIVE);
++	for (uint32_t i = 0; i < n; i++)
++	{
++		fill_cache(&l1i[i], 64 * 1024, 4, 64, i, 1, 0);
++		fill_cache(&l1d[i], 64 * 1024, 4, 64, i, 1, 0);
++		fill_cache(&l2[i], 512 * 1024, 8, 64, i, 1, CPUINFO_CACHE_INCLUSIVE);
++
++		cores[i].processor_start = i;
++		cores[i].processor_count = 1;
++		cores[i].core_id = i;
++		cores[i].cluster = &clusters[0];
++		cores[i].package = &packages[0];
++		cores[i].vendor = cpuinfo_vendor_arm;
++		cores[i].uarch = cpuinfo_uarch_cortex_a78;
++		cores[i].midr = PS2K2_MIDR_CORTEX_A78C;
++		cores[i].frequency = freq;
++
++		processors[i].smt_id = 0;
++		processors[i].core = &cores[i];
++		processors[i].cluster = &clusters[0];
++		processors[i].package = &packages[0];
++		processors[i].cache.l1i = &l1i[i];
++		processors[i].cache.l1d = &l1d[i];
++		processors[i].cache.l2 = &l2[i];
++		processors[i].cache.l3 = l3;
++	}
++
++	cpuinfo_processors = processors;
++	cpuinfo_cores = cores;
++	cpuinfo_clusters = clusters;
++	cpuinfo_packages = packages;
++	cpuinfo_uarchs = uarchs;
++	cpuinfo_cache[cpuinfo_cache_level_1i] = l1i;
++	cpuinfo_cache[cpuinfo_cache_level_1d] = l1d;
++	cpuinfo_cache[cpuinfo_cache_level_2] = l2;
++	cpuinfo_cache[cpuinfo_cache_level_3] = l3;
++
++	cpuinfo_processors_count = n;
++	cpuinfo_cores_count = n;
++	cpuinfo_clusters_count = 1;
++	cpuinfo_packages_count = 1;
++	cpuinfo_uarchs_count = 1;
++	cpuinfo_cache_count[cpuinfo_cache_level_1i] = n;
++	cpuinfo_cache_count[cpuinfo_cache_level_1d] = n;
++	cpuinfo_cache_count[cpuinfo_cache_level_2] = n;
++	cpuinfo_cache_count[cpuinfo_cache_level_3] = 1;
++	cpuinfo_max_cache_size = 4 * 1024 * 1024;
++
++	__sync_synchronize();
++	cpuinfo_is_initialized = true;
++}
+diff --git a/3rdparty/cpuinfo/src/cpuinfo/internal-api.h b/3rdparty/cpuinfo/src/cpuinfo/internal-api.h
+index d84b26a..01b1608 100644
+--- a/3rdparty/cpuinfo/src/cpuinfo/internal-api.h
++++ b/3rdparty/cpuinfo/src/cpuinfo/internal-api.h
+@@ -58,6 +58,7 @@ CPUINFO_PRIVATE BOOL CALLBACK cpuinfo_x86_windows_init(PINIT_ONCE init_once, PVO
+ #endif
+ #endif
+ CPUINFO_PRIVATE void cpuinfo_arm_mach_init(void);
++CPUINFO_PRIVATE void cpuinfo_arm_switch2_init(void); /* Ps2k2 */
+ CPUINFO_PRIVATE void cpuinfo_arm_linux_init(void);
+ CPUINFO_PRIVATE void cpuinfo_riscv_linux_init(void);
+ CPUINFO_PRIVATE void cpuinfo_emscripten_init(void);
+diff --git a/3rdparty/cpuinfo/src/init.c b/3rdparty/cpuinfo/src/init.c
+index 81d5721..98658c7 100644
+--- a/3rdparty/cpuinfo/src/init.c
++++ b/3rdparty/cpuinfo/src/init.c
+@@ -40,6 +40,8 @@ bool CPUINFO_ABI cpuinfo_initialize(void) {
+ 	pthread_once(&init_guard, &cpuinfo_arm_mach_init);
+ #elif defined(_WIN32)
+ 	InitOnceExecuteOnce(&init_guard, &cpuinfo_arm_windows_init, NULL, NULL);
++#elif defined(__SWITCH__)
++	pthread_once(&init_guard, &cpuinfo_arm_switch2_init);
+ #else
+ 	cpuinfo_log_error("operating system is not supported in cpuinfo");
+ #endif
+diff --git a/cmake/BuildParameters.cmake b/cmake/BuildParameters.cmake
+index 31df0dc..9b0fb17 100644
+--- a/cmake/BuildParameters.cmake
++++ b/cmake/BuildParameters.cmake
+@@ -153,6 +153,12 @@ elseif("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "arm64" OR "${CMAKE_SYSTEM_PROCESSOR
+ 		# every Apple Silicon part has them. Older clang (Xcode 15) trips on
+ 		# this; newer ones happen to take the feature set from -mcpu instead.
+ 		add_compile_options("-march=armv8.4-a+crypto" "-mcpu=apple-m1")
++	elseif(SWITCH2)
++		# Ps2k2: un solo procesador (Cortex-A78C). Las opciones de CPU vienen del toolchain
++		# ($(SWITCH2_CPU) de libounce) y LSE está siempre: sin -moutline-atomics, que además
++		# necesita getauxval, que newlib no tiene.
++		# Horizon usa páginas de 4 KB; las líneas de caché del A78C son de 64 bytes.
++		list(APPEND PCSX2_DEFS OVERRIDE_HOST_PAGE_SIZE=0x1000 OVERRIDE_HOST_CACHE_LINE_SIZE=64)
+ 	elseif(NOT MSVC)
+ 		# Target the ARMv8.0 baseline so one binary runs on every arm64 core,
+ 		# including in-order ones without LSE (Cortex-A53 handhelds, RK3562, H700),
+@@ -257,7 +263,12 @@ if(MSVC)
+ 	# Disable Exceptions
+ 	string(REPLACE "/EHsc" "" CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS})
+ else()
+-	add_compile_options(-pipe -fvisibility=hidden -pthread)
++	if(SWITCH2)
++		# devkitA64 no conoce -pthread: los hilos POSIX los da libounce sin opciones.
++		add_compile_options(-pipe -fvisibility=hidden)
++	else()
++		add_compile_options(-pipe -fvisibility=hidden -pthread)
++	endif()
+ 	add_compile_options(
+ 		"$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>"
+ 	)
+diff --git a/cmake/Pcsx2Utils.cmake b/cmake/Pcsx2Utils.cmake
+index 0db3c09..13ac12b 100644
+--- a/cmake/Pcsx2Utils.cmake
++++ b/cmake/Pcsx2Utils.cmake
+@@ -25,6 +25,9 @@ function(detect_operating_system)
+ 		message(STATUS "Building for Linux.")
+ 	elseif(BSD)
+ 		message(STATUS "Building for *BSD.")
++	elseif(SWITCH2)
++		# Ps2k2: Horizon (Switch 2) con devkitA64 + libounce, ver cmake/switch2-toolchain.cmake.
++		message(STATUS "Building for Nintendo Switch 2 (Horizon).")
+ 	else()
+ 		message(FATAL_ERROR "Unsupported platform.")
+ 	endif()
+diff --git a/cmake/SearchForStuff.cmake b/cmake/SearchForStuff.cmake
+index 8667bca..acf8069 100644
+--- a/cmake/SearchForStuff.cmake
++++ b/cmake/SearchForStuff.cmake
+@@ -17,7 +17,10 @@ find_package(ZLIB REQUIRED) # v1.3, but Mac uses the SDK version.
+ find_package(Zstd 1.5.5 REQUIRED)
+ find_package(LZ4 REQUIRED)
+ find_package(WebP REQUIRED) # v1.3.2, spews an error on Linux because no pkg-config.
+-find_package(SDL3 3.2.6 REQUIRED)
++# Ps2k2: en Switch 2 no hay SDL; la entrada y el audio los da el frontend libretro.
++if(NOT SWITCH2)
++	find_package(SDL3 3.2.6 REQUIRED)
++endif()
+ find_package(Freetype 2.10 REQUIRED) # 2.10 is the first with COLRv0 support, which we need for rendering emoji
+ 
+ # No CONFIG keyword above, so that's Module-mode find_package(Freetype) resolving
+@@ -114,7 +117,8 @@ else()
+ 	# HTTPDownloader::Create() returns nothing and its callers (achievements,
+ 	# cover downloads) treat the downloader as unavailable. So this must not be
+ 	# REQUIRED there either; it was the first thing an iOS configure stopped on.
+-	if(NOT IOS)
++	# Ps2k2: Switch 2 tampoco tiene libcurl ni libpcap (sin descargas ni red del DEV9).
++	if(NOT IOS AND NOT SWITCH2)
+ 		find_package(CURL REQUIRED)
+ 		find_package(PCAP REQUIRED)
+ 	endif()
+@@ -123,7 +127,7 @@ else()
+ 	## Use CheckLib package to find module
+ 	include(CheckLib)
+ 
+-	if(UNIX AND NOT APPLE)
++	if(UNIX AND NOT APPLE AND NOT SWITCH2)
+ 		# Android is UNIX AND NOT APPLE, but it is not a desktop: it has no
+ 		# fontconfig and no D-Bus session to inhibit a screensaver on, and the
+ 		# only thing built there is the libretro core, which asks for neither.
+@@ -187,9 +191,12 @@ if(USE_VULKAN)
+ 	add_subdirectory(3rdparty/vulkan EXCLUDE_FROM_ALL)
+ endif()
+ 
+-add_subdirectory(3rdparty/cubeb EXCLUDE_FROM_ALL)
+-disable_compiler_warnings_for_target(cubeb)
+-disable_compiler_warnings_for_target(speex)
++# Ps2k2: sin cubeb en Switch 2 (el audio sale por el frontend libretro).
++if(NOT SWITCH2)
++	add_subdirectory(3rdparty/cubeb EXCLUDE_FROM_ALL)
++	disable_compiler_warnings_for_target(cubeb)
++	disable_compiler_warnings_for_target(speex)
++endif()
+ 
+ # Find the Qt components that we need.
+ if(ENABLE_QT_UI)
+diff --git a/common/CMakeLists.txt b/common/CMakeLists.txt
+index a81bae4..df15dbf 100644
+--- a/common/CMakeLists.txt
++++ b/common/CMakeLists.txt
+@@ -197,6 +197,15 @@ elseif(ANDROID)
+ 		HTTPDownloaderAndroid.cpp
+ 		HTTPDownloaderAndroid.h
+ 	)
++elseif(SWITCH2)
++	# Ps2k2: Horizon (Switch 2). Memoria sin espejos, JIT de kaiHEN y hilos de libounce.
++	target_sources(common PRIVATE
++		Switch2/S2HostSys.cpp
++		Switch2/S2Jit.cpp
++		Switch2/S2Jit.h
++		Switch2/S2Misc.cpp
++		Switch2/S2Threads.cpp
++	)
+ else()
+ 	target_sources(common PRIVATE
+ 		Linux/LnxHostSys.cpp
+@@ -234,7 +243,7 @@ if (USE_GCC AND CMAKE_INTERPROCEDURAL_OPTIMIZATION)
+ 	set_source_files_properties(FastJmp.cpp PROPERTIES COMPILE_FLAGS -fno-lto)
+ endif()
+ 
+-if(NOT WIN32 AND NOT ANDROID AND NOT IOS)
++if(NOT WIN32 AND NOT ANDROID AND NOT IOS AND NOT SWITCH2)
+ 	# libcurl-based HTTPDownloader (Android uses HTTPDownloaderAndroid instead)
+ 	target_sources(common PRIVATE
+ 		HTTPDownloaderCurl.cpp
+diff --git a/common/HostSys.h b/common/HostSys.h
+index f8264f0..a063ddf 100644
+--- a/common/HostSys.h
++++ b/common/HostSys.h
+@@ -104,7 +104,15 @@ namespace HostSys
+ 	extern void DiscardMemory(void* ptr, size_t size);
+ 
+ 	/// JIT write protect for Apple Silicon. Needs to be called prior to writing to any RWX pages.
+-#if !defined(__APPLE__) || !defined(ARCH_ARM64)
++#if defined(__SWITCH__)
++	// Ps2k2 (kaiHEN): el código se escribe en staging, nunca hay que cambiar permisos. Cerrar una
++	// escritura pequeña y exacta la publica; las ventanas grandes esperan a FlushInstructionCache.
++	// Ver common/Switch2/S2Jit.h.
++	[[maybe_unused]] __fi static void BeginCodeWrite() {}
++	[[maybe_unused]] __fi static void EndCodeWrite() {}
++	[[maybe_unused]] __fi static void BeginCodeWriteRange(void*, size_t) {}
++	void EndCodeWriteRange(void* address, size_t size);
++#elif !defined(__APPLE__) || !defined(ARCH_ARM64)
+ 	// clang-format -off
+ 	[[maybe_unused]] __fi static void BeginCodeWrite() {}
+ 	[[maybe_unused]] __fi static void EndCodeWrite() {}
+diff --git a/common/Semaphore.cpp b/common/Semaphore.cpp
+index 8bb2e79..3b377cb 100644
+--- a/common/Semaphore.cpp
++++ b/common/Semaphore.cpp
+@@ -166,7 +166,7 @@ void Threading::UserspaceSemaphore::WaitWithSpin()
+ 		m_sema.Wait();
+ }
+ 
+-#if !defined(__APPLE__) // macOS implementations are in DarwinThreads
++#if !defined(__APPLE__) && !defined(__SWITCH__) // macOS: DarwinThreads; Switch 2: Switch2/S2Threads.cpp
+ 
+ Threading::KernelSemaphore::KernelSemaphore()
+ {
+diff --git a/common/Switch2/S2HostSys.cpp b/common/Switch2/S2HostSys.cpp
+new file mode 100644
+index 0000000..8d612c8
+--- /dev/null
++++ b/common/Switch2/S2HostSys.cpp
+@@ -0,0 +1,196 @@
++// SPDX-FileCopyrightText: 2026 Ps2k2
++// SPDX-License-Identifier: GPL-3.0+
++//
++// Ps2k2: memoria del anfitrión en Horizon (Switch 2).
++//
++// Horizon no deja mapear la misma memoria física dos veces en un proceso normal, así que no hay
++// "memoria compartida" que se pueda ver por dos direcciones. Lo que PCSX2 pide aquí es:
++//  - la zona de datos principal (RAM del EE/IOP/VU y las tablas del vtlb): una sola vista, que se
++//    reserva del heap y no necesita espejos;
++//  - el área de fastmem (4 GB de espejos): no existe en Switch 2; el núcleo usa el vtlb.
++//  - la memoria local del GS con 4 copias que se reflejan (GSAllocateWrappedMemory): se sirve sin
++//    espejos (ver GS.cpp), que es lo que hace falta para el renderer por hardware.
++// El código ejecutable va por el JIT de kaiHEN (S2Jit), no por aquí.
++
++#include "common/Assertions.h"
++#include "common/BitUtils.h"
++#include "common/Console.h"
++#include "common/Error.h"
++#include "common/HostSys.h"
++#include "common/Switch2/S2Jit.h"
++
++#include "fmt/format.h"
++
++#include <cstdlib>
++#include <cstring>
++#include <mutex>
++#include <vector>
++
++#include <switch.h>
++
++namespace
++{
++	// "Fichero" de memoria compartida: solo recuerda su tamaño y qué rangos ya tienen vista.
++	struct S2SharedMemory
++	{
++		size_t size;
++		std::mutex mutex;
++		std::vector<std::pair<size_t, size_t>> mapped; // [offset, offset+size)
++	};
++} // namespace
++
++void HostSys::MemProtect(void* baseaddr, size_t size, const PageProtectionMode& mode)
++{
++	// Sin manejador de excepciones de usuario no se puede proteger la RAM del EE contra escritura:
++	// el EE usa comprobación manual de bloques (vtlb.cpp, mmap_GetRamPageInfo). Nada que hacer.
++}
++
++std::string HostSys::GetFileMappingName(const char* prefix)
++{
++	static u32 s_counter = 0;
++	return fmt::format("{}_{}", prefix, ++s_counter);
++}
++
++void* HostSys::CreateSharedMemory(const char* name, size_t size)
++{
++	S2SharedMemory* shm = new S2SharedMemory();
++	shm->size = size;
++	return shm;
++}
++
++void HostSys::DestroySharedMemory(void* ptr)
++{
++	delete static_cast<S2SharedMemory*>(ptr);
++}
++
++bool HostSys::DiscardSharedMemory(void* ptr, size_t offset, size_t size)
++{
++	// Quien llama lo trata como "no se pudo" y limpia la memoria a mano.
++	return false;
++}
++
++void HostSys::DiscardMemory(void* ptr, size_t size)
++{
++	std::memset(ptr, 0, size);
++}
++
++size_t HostSys::GetRuntimePageSize()
++{
++	return 0x1000;
++}
++
++size_t HostSys::GetRuntimeCacheLineSize()
++{
++	// Cortex-A78C: líneas de 64 bytes en L1/L2/L3
++	return 64;
++}
++
++void HostSys::EndCodeWriteRange(void* address, size_t size)
++{
++	if (size <= S2Jit::MAX_END_WRITE_PUBLISH)
++		S2Jit::Publish(address, size, S2Jit::PublishSource::EndWrite);
++}
++
++void HostSys::FlushInstructionCache(void* address, u32 size)
++{
++	S2Jit::Publish(address, size, S2Jit::PublishSource::Flush);
++}
++
++SharedMemoryMappingArea::SharedMemoryMappingArea(u8* base_ptr, size_t size, size_t num_pages)
++	: m_base_ptr(base_ptr)
++	, m_size(size)
++	, m_num_pages(num_pages)
++{
++}
++
++SharedMemoryMappingArea::~SharedMemoryMappingArea()
++{
++	pxAssertRel(m_num_mappings == 0, "No mappings left");
++	std::free(m_base_ptr);
++}
++
++std::unique_ptr<SharedMemoryMappingArea> SharedMemoryMappingArea::Create(size_t size, bool jit, uptr fixed_base_hint)
++{
++	pxAssertRel(Common::IsAlignedPow2(size, __pagesize), "Size is page aligned");
++
++	if (jit)
++	{
++		// El código no sale de aquí en Switch 2 (Memory.cpp usa S2Jit).
++		Console.Error("(S2HostSys) Área JIT pedida a SharedMemoryMappingArea: no soportado");
++		return nullptr;
++	}
++
++	// Las reservas de varios GB (fastmem) no tienen sentido sin espejos: que falle limpio.
++	if (size > (1ull << 30))
++	{
++		Console.Warning("(S2HostSys) Reserva de %zu MB rechazada (sin espejos de memoria en Switch 2)", size >> 20);
++		return nullptr;
++	}
++
++	void* alloc = nullptr;
++	if (posix_memalign(&alloc, 0x10000, size) != 0)
++		alloc = nullptr;
++	if (!alloc)
++	{
++		Console.Error("(S2HostSys) Sin memoria para reservar %zu MB", size >> 20);
++		return nullptr;
++	}
++	std::memset(alloc, 0, size);
++
++	return std::unique_ptr<SharedMemoryMappingArea>(
++		new SharedMemoryMappingArea(static_cast<u8*>(alloc), size, size / __pagesize));
++}
++
++u8* SharedMemoryMappingArea::Map(void* file_handle, size_t file_offset, void* map_base, size_t map_size, const PageProtectionMode& mode)
++{
++	pxAssert(static_cast<u8*>(map_base) >= m_base_ptr && static_cast<u8*>(map_base) < (m_base_ptr + m_size));
++
++	if (file_handle)
++	{
++		// Una sola vista por rango del "fichero": una segunda sería un espejo, que Horizon no permite.
++		S2SharedMemory* shm = static_cast<S2SharedMemory*>(file_handle);
++		std::lock_guard lock(shm->mutex);
++		for (const auto& [lo, hi] : shm->mapped)
++		{
++			if (file_offset < hi && (file_offset + map_size) > lo)
++			{
++				Console.Error("(S2HostSys) Espejo de memoria pedido (offset 0x%zx, %zu bytes): no soportado",
++					file_offset, map_size);
++				return nullptr;
++			}
++		}
++		shm->mapped.emplace_back(file_offset, file_offset + map_size);
++	}
++
++	m_num_mappings++;
++	return static_cast<u8*>(map_base);
++}
++
++bool SharedMemoryMappingArea::Unmap(void* map_base, size_t map_size, bool is_file)
++{
++	pxAssert(static_cast<u8*>(map_base) >= m_base_ptr && static_cast<u8*>(map_base) < (m_base_ptr + m_size));
++	m_num_mappings--;
++	return true;
++}
++
++// Sin señales ni manejador de excepciones de usuario: no hay fastmem que parchear ni páginas
++// protegidas que reabrir.
++namespace PageFaultHandler
++{
++	static UnhandledFaultReporter s_reporter = nullptr;
++}
++
++bool PageFaultHandler::Install(Error* error)
++{
++	return true;
++}
++
++bool PageFaultHandler::InstallSecondaryThread()
++{
++	return true;
++}
++
++void PageFaultHandler::SetUnhandledFaultReporter(UnhandledFaultReporter reporter)
++{
++	s_reporter = reporter;
++}
+diff --git a/common/Switch2/S2Jit.cpp b/common/Switch2/S2Jit.cpp
+new file mode 100644
+index 0000000..cb8d384
+--- /dev/null
++++ b/common/Switch2/S2Jit.cpp
+@@ -0,0 +1,148 @@
++// SPDX-FileCopyrightText: 2026 Ps2k2
++// SPDX-License-Identifier: GPL-3.0+
++
++#include "common/Switch2/S2Jit.h"
++#include "common/Console.h"
++
++#include <atomic>
++#include <mutex>
++
++#include <switch.h>
++#include <kaihen.h>
++
++namespace S2Jit
++{
++	ptrdiff_t g_code_rw_offset = 0;
++
++	static Jit s_jit;
++	static bool s_jit_open = false;
++	static uptr s_rx_base = 0;
++	static uptr s_rx_end = 0;
++	static u8* s_rw_base = nullptr;
++
++	// La publicación es una petición IPC a RO: se serializa para que el EE, el hilo de VU1 y el
++	// del GS no se pisen el búfer de petición compartido de kaiHEN.
++	static std::mutex s_publish_mutex;
++	static std::atomic<u64> s_publish_count{0};
++	static std::atomic<u64> s_published_bytes{0};
++	static std::atomic<u32> s_publish_errors{0};
++
++	// Varias rutas de ARMSX2 cierran una escritura con EndCodeWriteRange y justo después vacían
++	// la caché del mismo rango (trampolines, parches de saltos). EndCodeWriteRange publica y deja
++	// aquí su rango; si la siguiente llamada de este hilo es FlushInstructionCache dentro de ese
++	// rango, no se repite la petición. Cualquier otra publicación borra la marca.
++	static thread_local uptr s_end_lo = 0;
++	static thread_local uptr s_end_hi = 0;
++} // namespace S2Jit
++
++u8* S2Jit::Create(size_t size)
++{
++	if (s_jit_open)
++		return reinterpret_cast<u8*>(s_rx_base);
++
++	size = (size + 0xFFF) & ~static_cast<size_t>(0xFFF);
++	Result rc = jitCreate(&s_jit, size);
++	if (R_FAILED(rc))
++	{
++		Console.Error("(S2Jit) jitCreate(%zu MB) falló: 0x%x", size >> 20, rc);
++		return nullptr;
++	}
++
++	// Primera publicación completa: deja la zona RX mapeada y a cero, igual que en PSX-K2.
++	rc = jitTransitionToExecutable(&s_jit);
++	if (R_FAILED(rc))
++	{
++		Console.Error("(S2Jit) jitTransitionToExecutable falló: 0x%x", rc);
++		jitClose(&s_jit);
++		return nullptr;
++	}
++
++	s_rx_base = reinterpret_cast<uptr>(jitGetRxAddr(&s_jit));
++	s_rx_end = s_rx_base + size;
++	s_rw_base = static_cast<u8*>(jitGetRwAddr(&s_jit));
++	g_code_rw_offset = reinterpret_cast<uptr>(s_rw_base) - s_rx_base;
++	s_jit_open = true;
++
++	Console.WriteLn("(S2Jit) Zona de código de %zu MB: RX %p, staging %p", size >> 20,
++		reinterpret_cast<void*>(s_rx_base), s_rw_base);
++	return reinterpret_cast<u8*>(s_rx_base);
++}
++
++void S2Jit::Destroy()
++{
++	if (!s_jit_open)
++		return;
++
++	jitClose(&s_jit);
++	s_jit_open = false;
++	s_rx_base = s_rx_end = 0;
++	s_rw_base = nullptr;
++	g_code_rw_offset = 0;
++}
++
++uptr S2Jit::GetJitBase()
++{
++	return s_rx_base;
++}
++
++uptr S2Jit::GetJitEnd()
++{
++	return s_rx_end;
++}
++
++void S2Jit::Publish(const void* rx, size_t size, PublishSource source)
++{
++	if (size == 0)
++		return;
++
++	const uptr lo = reinterpret_cast<uptr>(rx);
++	const uptr hi = lo + size;
++	if (!s_jit_open || lo < s_rx_base || hi > s_rx_end)
++	{
++		// Código fuera de la zona JIT (no debería existir en Switch 2): solo caché.
++		s_end_lo = s_end_hi = 0;
++		__builtin___clear_cache(reinterpret_cast<char*>(lo), reinterpret_cast<char*>(hi));
++		return;
++	}
++
++	if (source == PublishSource::Flush && lo >= s_end_lo && hi <= s_end_hi)
++	{
++		// EndCodeWriteRange acaba de publicar estos bytes.
++		s_end_lo = s_end_hi = 0;
++		return;
++	}
++
++	KaihenJitRange range = {static_cast<u64>(lo - s_rx_base), static_cast<u64>(size)};
++	Result rc;
++	{
++		std::lock_guard lock(s_publish_mutex);
++		rc = kaihenJitPublishRanges(&s_jit, &range, 1);
++	}
++
++	s_end_lo = s_end_hi = 0;
++	if (R_FAILED(rc))
++	{
++		if (s_publish_errors.fetch_add(1, std::memory_order_relaxed) < 8)
++			Console.Error("(S2Jit) Publicar %zu bytes en +0x%llx falló: 0x%x", size,
++				static_cast<unsigned long long>(range.offset), rc);
++		return;
++	}
++
++	if (source == PublishSource::EndWrite)
++	{
++		s_end_lo = lo;
++		s_end_hi = hi;
++	}
++	s_publish_count.fetch_add(1, std::memory_order_relaxed);
++	s_published_bytes.fetch_add(size, std::memory_order_relaxed);
++}
++
++u64 S2Jit::GetPublishCount()
++{
++	return s_publish_count.load(std::memory_order_relaxed);
++}
++
++u64 S2Jit::GetPublishedBytes()
++{
++	return s_published_bytes.load(std::memory_order_relaxed);
++}
+diff --git a/common/Switch2/S2Jit.h b/common/Switch2/S2Jit.h
+new file mode 100644
+index 0000000..2be9377
+--- /dev/null
++++ b/common/Switch2/S2Jit.h
+@@ -0,0 +1,60 @@
++// SPDX-FileCopyrightText: 2026 Ps2k2
++// SPDX-License-Identifier: GPL-3.0+
++//
++// Ps2k2: código ejecutable en Switch 2 con el JIT de kaiHEN.
++//
++// kaiHEN da una zona RX estable (donde se ejecuta) y una zona de staging RW del mismo tamaño
++// (donde se escribe). No son alias físicos: kaihenJitPublishRanges copia los bytes de staging a
++// RX y limpia/invalida las cachés. Es el mismo modelo que el JIT de doble mapeo de iOS en ARMSX2:
++// todas las direcciones (saltos, punteros a bloques, literales) se calculan en RX y cada byte se
++// escribe en rx + g_code_rw_offset. Lo único nuevo es que escribir no basta: hay que publicar, y
++// eso lo hace HostSys::FlushInstructionCache.
++
++#pragma once
++
++#include "common/Pcsx2Defs.h"
++
++#include <cstddef>
++
++namespace S2Jit
++{
++	/// staging - RX. Cero si no hay JIT.
++	extern ptrdiff_t g_code_rw_offset;
++
++	/// Reserva `size` bytes de código (RX + staging). Devuelve la base RX o nullptr.
++	u8* Create(size_t size);
++	void Destroy();
++
++	uptr GetJitBase();
++	uptr GetJitEnd();
++
++	__fi bool Contains(const void* rx)
++	{
++		const uptr p = reinterpret_cast<uptr>(rx);
++		return p >= GetJitBase() && p < GetJitEnd();
++	}
++
++	/// rx -> staging dentro de la zona JIT; identidad fuera de ella.
++	__fi u8* Writable(u8* rx)
++	{
++		return Contains(rx) ? rx + g_code_rw_offset : rx;
++	}
++
++	enum class PublishSource
++	{
++		EndWrite, ///< HostSys::EndCodeWriteRange: fin de una escritura pequeña y exacta
++		Flush, ///< HostSys::FlushInstructionCache
++	};
++
++	/// Copia [rx, rx+size) de staging a RX e invalida la caché de instrucciones de ese rango.
++	/// Rangos fuera de la zona JIT solo se limpian de caché.
++	void Publish(const void* rx, size_t size, PublishSource source);
++
++	/// EndCodeWriteRange con más de esto es una ventana de escritura (todo un bloque o toda una
++	/// arena), no un rango exacto: no se publica y se espera al FlushInstructionCache preciso.
++	static constexpr size_t MAX_END_WRITE_PUBLISH = 64 * 1024;
++
++	/// Estadísticas para el log del frontend.
++	u64 GetPublishCount();
++	u64 GetPublishedBytes();
++} // namespace S2Jit
+diff --git a/common/Switch2/S2Misc.cpp b/common/Switch2/S2Misc.cpp
+new file mode 100644
+index 0000000..9281470
+--- /dev/null
++++ b/common/Switch2/S2Misc.cpp
+@@ -0,0 +1,157 @@
++// SPDX-FileCopyrightText: 2026 Ps2k2
++// SPDX-License-Identifier: GPL-3.0+
++//
++// Ps2k2: utilidades del sistema en Horizon (Switch 2): tiempo, memoria, sueño de hilos y los
++// servicios de escritorio que no existen (salvapantallas, ratón, sonidos del sistema).
++
++#include "common/Console.h"
++#include "common/HostSys.h"
++#include "common/Threading.h"
++
++#include <cerrno>
++#include <cstring>
++#include <functional>
++#include <string>
++
++#include <switch.h>
++
++u64 GetPhysicalMemory()
++{
++	u64 total = 0;
++	if (R_FAILED(svcGetInfo(&total, InfoType_TotalMemorySize, CUR_PROCESS_HANDLE, 0)))
++		return 0;
++	return total;
++}
++
++u64 GetAvailablePhysicalMemory()
++{
++	u64 total = 0, used = 0;
++	if (R_FAILED(svcGetInfo(&total, InfoType_TotalMemorySize, CUR_PROCESS_HANDLE, 0)) ||
++		R_FAILED(svcGetInfo(&used, InfoType_UsedMemorySize, CUR_PROCESS_HANDLE, 0)))
++		return 0;
++	return (total > used) ? (total - used) : 0;
++}
++
++// El contador del sistema (CNTPCT, 19,2 MHz en Switch y Switch 2) es monótono y común a todos los
++// núcleos: es la base de tiempos de PCSX2 aquí, sin pasar por clock_gettime.
++u64 GetTickFrequency()
++{
++	return armGetSystemTickFreq();
++}
++
++u64 GetCPUTicks()
++{
++	return armGetSystemTick();
++}
++
++std::string GetOSVersionString()
++{
++	SetSysFirmwareVersion fw;
++	if (R_SUCCEEDED(setsysInitialize()))
++	{
++		const Result rc = setsysGetFirmwareVersion(&fw);
++		setsysExit();
++		if (R_SUCCEEDED(rc))
++			return std::string("Horizon (Nintendo Switch 2) ") + fw.display_version;
++	}
++	return "Horizon (Nintendo Switch 2)";
++}
++
++bool Common::InhibitScreensaver(bool inhibit)
++{
++	// El frontend ya mantiene la consola despierta mientras se juega.
++	return true;
++}
++
++bool Common::PlaySoundAsync(const char* path)
++{
++	return false;
++}
++
++void Common::SetMousePosition(int x, int y)
++{
++}
++
++bool Common::AttachMousePositionCb(std::function<void(int, int)> cb)
++{
++	return false;
++}
++
++void Common::DetachMousePositionCb()
++{
++}
++
++void Threading::Sleep(int ms)
++{
++	if (ms <= 0)
++	{
++		svcSleepThread(0);
++		return;
++	}
++	svcSleepThread(static_cast<s64>(ms) * 1000000ll);
++}
++
++void Threading::SleepUntil(u64 ticks)
++{
++	// GetCPUTicks() es el contador del sistema: se duerme la diferencia y se reintenta si se
++	// despierta antes (Horizon no tiene un "dormir hasta" absoluto).
++	for (;;)
++	{
++		const s64 diff = static_cast<s64>(ticks - armGetSystemTick());
++		if (diff <= 0)
++			return;
++		svcSleepThread(static_cast<s64>(armTicksToNs(static_cast<u64>(diff))));
++	}
++}
++
++// No hay carga dinámica de bibliotecas en Horizon: DynamicLibrary siempre falla de forma limpia.
++// (El núcleo recibe vkGetInstanceProcAddr del frontend; shaderc va enlazado.)
++extern "C" {
++void* dlopen(const char* file, int mode)
++{
++	return nullptr;
++}
++
++void* dlsym(void* handle, const char* name)
++{
++	return nullptr;
++}
++
++int dlclose(void* handle)
++{
++	return 0;
++}
++
++char* dlerror(void)
++{
++	static char msg[] = "dlopen no está disponible en Switch 2";
++	return msg;
++}
++}
++
++// Tampoco hay mmap: las pocas rutas que lo usan (proyección de ficheros) caen a lectura normal.
++#include <sys/mman.h>
++extern "C" {
++void* mmap(void* addr, size_t len, int prot, int flags, int fd, off_t off)
++{
++	errno = ENOSYS;
++	return MAP_FAILED;
++}
++
++int munmap(void* addr, size_t len)
++{
++	errno = ENOSYS;
++	return -1;
++}
++
++int mprotect(void* addr, size_t len, int prot)
++{
++	errno = ENOSYS;
++	return -1;
++}
++
++int madvise(void* addr, size_t len, int advice)
++{
++	return 0;
++}
++}
+diff --git a/common/Switch2/S2Threads.cpp b/common/Switch2/S2Threads.cpp
+new file mode 100644
+index 0000000..ab1cc39
+--- /dev/null
++++ b/common/Switch2/S2Threads.cpp
+@@ -0,0 +1,443 @@
++// SPDX-FileCopyrightText: 2026 Ps2k2
++// SPDX-License-Identifier: GPL-3.0+
++//
++// Ps2k2: hilos en Horizon (Switch 2).
++//
++// libounce implementa pthreads sobre los hilos del kernel, pero un hilo nuevo nace con el núcleo
++// ideal del proceso y sin poder migrar: sin hacer nada, el EE, el GS y el VU1 acabarían en el mismo
++// núcleo que el frontend. Aquí cada hilo conocido de PCSX2 recibe su propio núcleo en cuanto se
++// nombra (SetNameOfCurrentThread), y SetAffinity/GetAffinity usan las llamadas del kernel, así que
++// el reparto de hilos de VMManager (ThreadPinning) también funciona.
++
++#include "common/Assertions.h"
++#include "common/Console.h"
++#include "common/Threading.h"
++
++#include <cstring>
++#include <memory>
++#include <mutex>
++#include <pthread.h>
++#include <unordered_map>
++
++#include <switch.h>
++
++namespace
++{
++	// Núcleos que el sistema da al proceso, en orden (bit i de la máscara = núcleo i).
++	struct CoreList
++	{
++		s32 ids[64] = {};
++		u32 count = 0;
++		u64 mask = 0;
++	};
++
++	const CoreList& GetCores()
++	{
++		static const CoreList cores = []() {
++			CoreList c;
++			u64 mask = 0;
++			if (R_FAILED(svcGetInfo(&mask, InfoType_CoreMask, CUR_PROCESS_HANDLE, 0)) || mask == 0)
++				mask = 0x7; // los tres núcleos de aplicación de siempre
++			c.mask = mask;
++			for (s32 i = 0; i < 64; i++)
++			{
++				if (mask & (1ull << i))
++					c.ids[c.count++] = i;
++			}
++			return c;
++		}();
++		return cores;
++	}
++
++	// Máscara "lógica" (bit i = i-ésimo núcleo disponible, como lo cuenta cpuinfo) -> máscara real.
++	u64 LogicalToPhysicalMask(u64 logical)
++	{
++		const CoreList& cores = GetCores();
++		u64 phys = 0;
++		for (u32 i = 0; i < cores.count; i++)
++		{
++			if (logical & (1ull << i))
++				phys |= 1ull << cores.ids[i];
++		}
++		return phys;
++	}
++
++	u64 PhysicalToLogicalMask(u64 phys)
++	{
++		const CoreList& cores = GetCores();
++		u64 logical = 0;
++		for (u32 i = 0; i < cores.count; i++)
++		{
++			if (phys & (1ull << cores.ids[i]))
++				logical |= 1ull << i;
++		}
++		return logical;
++	}
++
++	// pthread_t -> Handle del kernel. Lo rellena cada hilo al arrancar o al nombrarse; libounce no
++	// da otra forma de obtener el Handle de un hilo ajeno.
++	std::mutex s_handle_mutex;
++	std::unordered_map<uptr, Handle> s_handles;
++
++	void RegisterCurrentThread()
++	{
++		std::lock_guard lock(s_handle_mutex);
++		s_handles[reinterpret_cast<uptr>(pthread_self())] = threadGetCurHandle();
++	}
++
++	void UnregisterThread(uptr id)
++	{
++		std::lock_guard lock(s_handle_mutex);
++		s_handles.erase(id);
++	}
++
++	Handle LookupHandle(void* native)
++	{
++		if (!native)
++			return INVALID_HANDLE;
++		if (native == reinterpret_cast<void*>(pthread_self()))
++			return threadGetCurHandle();
++		std::lock_guard lock(s_handle_mutex);
++		const auto it = s_handles.find(reinterpret_cast<uptr>(native));
++		return (it != s_handles.end()) ? it->second : INVALID_HANDLE;
++	}
++
++	bool SetCoreMask(Handle h, u64 phys_mask)
++	{
++		const CoreList& cores = GetCores();
++		phys_mask &= cores.mask;
++		if (h == INVALID_HANDLE || phys_mask == 0)
++			return false;
++
++		// El núcleo ideal tiene que estar en la máscara: el primero de ella.
++		const s32 ideal = __builtin_ctzll(phys_mask);
++		const Result rc = svcSetThreadCoreMask(h, ideal, static_cast<u32>(phys_mask));
++		return R_SUCCEEDED(rc);
++	}
++
++	// Núcleo por defecto de cada hilo con nombre conocido (índice en la lista de núcleos). El 0 queda
++	// para el hilo principal del frontend (presentación, audio, menú).
++	int DefaultCoreForName(const char* name)
++	{
++		static const struct
++		{
++			const char* prefix;
++			int index;
++		} table[] = {
++			{"CPU Thread", 1}, // EE (y el IOP si no va en su propio hilo)
++			{"GS", 2}, // MTGS: el renderer Vulkan
++			{"MTVU", 3}, // VU1 en su hilo
++			{"IOP", 4},
++			{"GS-SW-", 4}, // trabajadores del rasterizador por software
++		};
++
++		if (!std::strncmp(name, "GS-SW-", 6))
++			return 4 + std::atoi(name + 6);
++		for (const auto& e : table)
++		{
++			if (!std::strcmp(name, e.prefix))
++				return e.index;
++		}
++		return -1;
++	}
++} // namespace
++
++__forceinline void Threading::Timeslice()
++{
++	// 0: ceder sin cambiar de núcleo, igual que sched_yield()
++	svcSleepThread(0);
++}
++
++__forceinline void Threading::SpinWait()
++{
++	__asm__ __volatile__("isb");
++}
++
++__forceinline void Threading::EnableHiresScheduler()
++{
++}
++
++__forceinline void Threading::DisableHiresScheduler()
++{
++}
++
++u64 Threading::GetThreadTicksPerSecond()
++{
++	return armGetSystemTickFreq();
++}
++
++static u64 GetThreadTicks(Handle h)
++{
++	u64 ticks = 0;
++	if (h == INVALID_HANDLE || R_FAILED(svcGetInfo(&ticks, InfoType_ThreadTickCount, h, static_cast<u64>(-1))))
++		return 0;
++	return ticks;
++}
++
++u64 Threading::GetThreadCpuTime()
++{
++	return GetThreadTicks(threadGetCurHandle());
++}
++
++Threading::ThreadHandle::ThreadHandle() = default;
++
++Threading::ThreadHandle::ThreadHandle(const ThreadHandle& handle)
++	: m_native_handle(handle.m_native_handle)
++{
++}
++
++Threading::ThreadHandle::ThreadHandle(ThreadHandle&& handle)
++	: m_native_handle(handle.m_native_handle)
++{
++	handle.m_native_handle = nullptr;
++}
++
++Threading::ThreadHandle::~ThreadHandle() = default;
++
++Threading::ThreadHandle Threading::ThreadHandle::GetForCallingThread()
++{
++	RegisterCurrentThread();
++	ThreadHandle ret;
++	ret.m_native_handle = reinterpret_cast<void*>(pthread_self());
++	return ret;
++}
++
++Threading::ThreadHandle& Threading::ThreadHandle::operator=(ThreadHandle&& handle)
++{
++	m_native_handle = handle.m_native_handle;
++	handle.m_native_handle = nullptr;
++	return *this;
++}
++
++Threading::ThreadHandle& Threading::ThreadHandle::operator=(const ThreadHandle& handle)
++{
++	m_native_handle = handle.m_native_handle;
++	return *this;
++}
++
++u64 Threading::ThreadHandle::GetCPUTime() const
++{
++	return GetThreadTicks(LookupHandle(m_native_handle));
++}
++
++bool Threading::ThreadHandle::SetAffinity(u64 processor_mask) const
++{
++	const CoreList& cores = GetCores();
++	const u64 phys = processor_mask ? LogicalToPhysicalMask(processor_mask) : cores.mask;
++	return SetCoreMask(LookupHandle(m_native_handle), phys);
++}
++
++bool Threading::ThreadHandle::SetNicePriority(int nice) const
++{
++	return false;
++}
++
++u64 Threading::ThreadHandle::GetAffinity() const
++{
++	const Handle h = LookupHandle(m_native_handle);
++	s32 ideal = 0;
++	u64 mask = 0;
++	if (h == INVALID_HANDLE || R_FAILED(svcGetThreadCoreMask(&ideal, &mask, h)))
++		return 0;
++	return PhysicalToLogicalMask(mask);
++}
++
++int Threading::ThreadHandle::GetCurrentCpu() const
++{
++	if (m_native_handle != reinterpret_cast<void*>(pthread_self()))
++		return -1;
++	const u32 phys = svcGetCurrentProcessorNumber();
++	const CoreList& cores = GetCores();
++	for (u32 i = 0; i < cores.count; i++)
++	{
++		if (static_cast<u32>(cores.ids[i]) == phys)
++			return static_cast<int>(i);
++	}
++	return -1;
++}
++
++Threading::Thread::Thread() = default;
++
++Threading::Thread::Thread(Thread&& thread)
++	: ThreadHandle(thread)
++	, m_stack_size(thread.m_stack_size)
++{
++	thread.m_stack_size = 0;
++}
++
++Threading::Thread::Thread(EntryPoint func)
++	: ThreadHandle()
++{
++	if (!Start(std::move(func)))
++		pxFailRel("Failed to start implicitly started thread.");
++}
++
++Threading::Thread::~Thread()
++{
++	pxAssertRel(!m_native_handle, "Thread should be detached or joined at destruction");
++}
++
++void Threading::Thread::SetStackSize(u32 size)
++{
++	pxAssertRel(!m_native_handle, "Can't change the stack size on a started thread");
++	m_stack_size = size;
++}
++
++void* Threading::Thread::ThreadProc(void* param)
++{
++	std::unique_ptr<EntryPoint> entry(static_cast<EntryPoint*>(param));
++	RegisterCurrentThread();
++
++	// Hasta que se nombre: cualquier núcleo menos el del frontend, para no competir con la presentación.
++	const CoreList& cores = GetCores();
++	if (cores.count > 1)
++		SetCoreMask(threadGetCurHandle(), cores.mask & ~(1ull << cores.ids[0]));
++
++	(*entry.get())();
++	UnregisterThread(reinterpret_cast<uptr>(pthread_self()));
++	return nullptr;
++}
++
++bool Threading::Thread::Start(EntryPoint func)
++{
++	pxAssertRel(!m_native_handle, "Can't start an already-started thread");
++
++	std::unique_ptr<EntryPoint> func_clone(std::make_unique<EntryPoint>(std::move(func)));
++
++	pthread_attr_t attrs;
++	pthread_attr_init(&attrs);
++	// Los hilos de PCSX2 (GS, VU) usan bastante pila; libounce da 128 KB por defecto.
++	pthread_attr_setstacksize(&attrs, m_stack_size ? m_stack_size : (2u << 20));
++
++	pthread_t handle;
++	const int res = pthread_create(&handle, &attrs, ThreadProc, func_clone.get());
++	pthread_attr_destroy(&attrs);
++	if (res != 0)
++	{
++		Console.Error("(Threading) pthread_create falló: %d", res);
++		return false;
++	}
++
++	m_native_handle = reinterpret_cast<void*>(handle);
++	func_clone.release();
++	return true;
++}
++
++void Threading::Thread::Detach()
++{
++	pxAssertRel(m_native_handle, "Can't detach without a thread");
++	pthread_detach(reinterpret_cast<pthread_t>(m_native_handle));
++	m_native_handle = nullptr;
++}
++
++void Threading::Thread::Join()
++{
++	pxAssertRel(m_native_handle, "Can't join without a thread");
++	void* retval;
++	const int res = pthread_join(reinterpret_cast<pthread_t>(m_native_handle), &retval);
++	if (res != 0)
++		pxFailRel("pthread_join() for thread join failed");
++	UnregisterThread(reinterpret_cast<uptr>(m_native_handle));
++	m_native_handle = nullptr;
++}
++
++Threading::ThreadHandle& Threading::Thread::operator=(Thread&& thread)
++{
++	ThreadHandle::operator=(thread);
++	m_stack_size = thread.m_stack_size;
++	thread.m_stack_size = 0;
++	return *this;
++}
++
++void Threading::SetNameOfCurrentThread(const char* name)
++{
++	RegisterCurrentThread();
++
++	const int index = name ? DefaultCoreForName(name) : -1;
++	if (index < 0)
++		return;
++
++	const CoreList& cores = GetCores();
++	if (cores.count < 2)
++		return;
++
++	// Con menos núcleos que hilos se reparten en círculo, sin tocar nunca el del frontend.
++	const u32 slot = 1 + (static_cast<u32>(index) - 1) % (cores.count - 1);
++	if (SetCoreMask(threadGetCurHandle(), 1ull << cores.ids[slot]))
++		DevCon.WriteLn("(Threading) Hilo '%s' en el núcleo %d", name, cores.ids[slot]);
++}
++
++// ------------------------------------------------------------------------------------------------
++// KernelSemaphore: Mutex + CondVar de libounce (newlib no tiene sem_t en Horizon).
++// ------------------------------------------------------------------------------------------------
++
++namespace
++{
++	struct S2Sema
++	{
++		Mutex mutex;
++		CondVar cond;
++		u64 count;
++	};
++	static_assert(sizeof(S2Sema) <= sizeof(Threading::KernelSemaphore), "KernelSemaphore demasiado pequeño");
++} // namespace
++
++#define S2SEMA reinterpret_cast<S2Sema*>(&m_sema)
++
++Threading::KernelSemaphore::KernelSemaphore()
++{
++	mutexInit(&S2SEMA->mutex);
++	condvarInit(&S2SEMA->cond);
++	S2SEMA->count = 0;
++}
++
++Threading::KernelSemaphore::~KernelSemaphore() = default;
++
++void Threading::KernelSemaphore::Post()
++{
++	mutexLock(&S2SEMA->mutex);
++	S2SEMA->count++;
++	condvarWakeOne(&S2SEMA->cond);
++	mutexUnlock(&S2SEMA->mutex);
++}
++
++void Threading::KernelSemaphore::Wait()
++{
++	mutexLock(&S2SEMA->mutex);
++	while (S2SEMA->count == 0)
++		condvarWait(&S2SEMA->cond, &S2SEMA->mutex);
++	S2SEMA->count--;
++	mutexUnlock(&S2SEMA->mutex);
++}
++
++bool Threading::KernelSemaphore::TimedWait(u32 microseconds)
++{
++	const u64 freq = armGetSystemTickFreq();
++	const u64 deadline = armGetSystemTick() + (static_cast<u64>(microseconds) * freq) / 1000000u;
++
++	mutexLock(&S2SEMA->mutex);
++	while (S2SEMA->count == 0)
++	{
++		const u64 now = armGetSystemTick();
++		if (now >= deadline)
++		{
++			mutexUnlock(&S2SEMA->mutex);
++			return false;
++		}
++		const u64 ns = armTicksToNs(deadline - now);
++		condvarWaitTimeout(&S2SEMA->cond, &S2SEMA->mutex, ns);
++	}
++	S2SEMA->count--;
++	mutexUnlock(&S2SEMA->mutex);
++	return true;
++}
++
++bool Threading::KernelSemaphore::TryWait()
++{
++	mutexLock(&S2SEMA->mutex);
++	const bool ok = S2SEMA->count > 0;
++	if (ok)
++		S2SEMA->count--;
++	mutexUnlock(&S2SEMA->mutex);
++	return ok;
++}
+diff --git a/common/Threading.h b/common/Threading.h
+index d6dcb3b..d66bba7 100644
+--- a/common/Threading.h
++++ b/common/Threading.h
+@@ -7,7 +7,7 @@
+ 
+ #if defined(__APPLE__)
+ #include <mach/semaphore.h>
+-#elif !defined(_WIN32)
++#elif !defined(_WIN32) && !defined(__SWITCH__)
+ #include <semaphore.h>
+ #endif
+ 
+@@ -144,6 +144,9 @@ namespace Threading
+ 		void* m_sema;
+ #elif defined(__APPLE__)
+ 		semaphore_t m_sema;
++#elif defined(__SWITCH__)
++		// Ps2k2: Mutex + CondVar + contador de libounce (common/Switch2/S2Threads.cpp)
++		alignas(8) u64 m_sema[3];
+ #else
+ 		sem_t m_sema;
+ #endif
+diff --git a/pcsx2-libretro/CMakeLists.txt b/pcsx2-libretro/CMakeLists.txt
+index 443dbfb..cb1d48b 100644
+--- a/pcsx2-libretro/CMakeLists.txt
++++ b/pcsx2-libretro/CMakeLists.txt
+@@ -1,3 +1,29 @@
++if(SWITCH2)
++	# Ps2k2: en Switch 2 no hay bibliotecas dinámicas. El núcleo (Main.cpp + PCSX2 + todo lo que
++	# enlaza) se enlaza en un único objeto reubicable (ld -r); setup.sh deja globales solo las
++	# funciones retro_* con objcopy (lo que en Linux hace link.T) y el Makefile lo enlaza en el .nro.
++	add_executable(pcsx2-libretro Main.cpp)
++	set_target_properties(pcsx2-libretro PROPERTIES
++		OUTPUT_NAME "armsx2_libretro_switch2"
++		SUFFIX ".o"
++		POSITION_INDEPENDENT_CODE OFF
++	)
++	target_include_directories(pcsx2-libretro PRIVATE
++		"${CMAKE_BINARY_DIR}/common/include"
++		"${CMAKE_SOURCE_DIR}/pcsx2"
++		"${CMAKE_CURRENT_SOURCE_DIR}"
++	)
++	target_link_libraries(pcsx2-libretro PRIVATE
++		PCSX2_FLAGS
++		PCSX2
++		libretro-headers
++	)
++	target_link_options(pcsx2-libretro PRIVATE -r -nostdlib -nostartfiles)
++	add_custom_target(armsx2_libretro)
++	add_dependencies(armsx2_libretro pcsx2-libretro)
++	return()
++endif()
++
+ add_library(pcsx2-libretro SHARED)
+ 
+ # Libretro cores are named <core>_libretro.so with no "lib" prefix.
+diff --git a/pcsx2-libretro/Main.cpp b/pcsx2-libretro/Main.cpp
+index 22c2878..867e002 100644
+--- a/pcsx2-libretro/Main.cpp
++++ b/pcsx2-libretro/Main.cpp
+@@ -211,7 +211,13 @@ bool LibretroCore::InitializeConfig()
+ 		return false;
+ 	}
+ 
++#ifdef __SWITCH__
++	// [Ps2k2] El frontend ya da su propia carpeta (sdmc:/switch/ps2k2): bios/, memcards/, sstates/,
++	// cache/ e inis/ van directamente ahí.
++	EmuFolders::AppRoot = system_base;
++#else
+ 	EmuFolders::AppRoot = Path::Combine(system_base, "pcsx2");
++#endif
+ 	EmuFolders::Resources = Path::Combine(EmuFolders::AppRoot, "resources");
+ 	EmuFolders::DataRoot = EmuFolders::AppRoot;
+ 	// Normally derived inside SetDataDirectory(), which the libretro path
+diff --git a/pcsx2/CMakeLists.txt b/pcsx2/CMakeLists.txt
+index 6bc1bb8..c644d0a 100644
+--- a/pcsx2/CMakeLists.txt
++++ b/pcsx2/CMakeLists.txt
+@@ -409,7 +409,7 @@ set(pcsx2DEV9Sources
+ # LTO release builds surface even though a debug build's --gc-sections hides it).
+ # iOS also skips find_package(PCAP) in SearchForStuff.cmake, so PCAP::PCAP doesn't
+ # even exist to link against there.
+-if(NOT ANDROID AND NOT IOS)
++if(NOT ANDROID AND NOT IOS AND NOT SWITCH2)
+ 	list(APPEND pcsx2DEV9Sources DEV9/pcap_io.cpp)
+ endif()
+ 
+@@ -655,7 +655,7 @@ set(pcsx2GSSources
+ 	)
+ 
+ # The Mali kernel-driver probe for the driver report: MIT-licensed C, Linux and Android only.
+-if(UNIX AND NOT APPLE)
++if(UNIX AND NOT APPLE AND NOT SWITCH2)
+ 	list(APPEND pcsx2GSSources GS/DriverReport/mali_kbase_probe.c)
+ 	set_source_files_properties(GS/DriverReport/mali_kbase_probe.c PROPERTIES SKIP_PRECOMPILE_HEADERS ON COMPILE_OPTIONS "-std=c11")
+ endif()
+@@ -1272,7 +1272,7 @@ set(pcsx2CatalogHeaders
+ target_link_libraries(PCSX2_FLAGS INTERFACE rapidjson)
+ if(WIN32)
+ 	list(APPEND pcsx2CatalogSources Catalog/HttpTransportWinHTTP.cpp)
+-elseif(ANDROID OR IOS)
++elseif(ANDROID OR IOS OR SWITCH2)
+ 	list(APPEND pcsx2CatalogSources Catalog/HttpTransportNone.cpp)
+ else()
+ 	list(APPEND pcsx2CatalogSources Catalog/HttpTransportCurl.cpp)
+@@ -1859,6 +1859,20 @@ set_source_files_properties(GS/GSCacheFile.cpp PROPERTIES
+ 	OBJECT_DEPENDS "${ARMSX2_GS_CACHE_ID_DIR}/gs_cache_build_id.h;${ARMSX2_GS_CACHE_ID_DIR}/gs_key_layout_id.h"
+ 	INCLUDE_DIRECTORIES "${ARMSX2_GS_CACHE_ID_DIR}")
+ 
++# Ps2k2: Switch 2 (Horizon). Sin SDL, sin cubeb y sin pcap: la entrada, el audio y la pantalla
++# los da el frontend libretro. Switch2/Switch2Stubs.cpp responde por lo que esas piezas nombran.
++if(SWITCH2)
++	list(REMOVE_ITEM pcsx2HostSources Host/CubebAudioStream.cpp Host/SDLAudioStream.cpp)
++	list(REMOVE_ITEM pcsx2InputSources Input/SDLInputSource.cpp)
++	list(REMOVE_ITEM pcsx2InputHeaders Input/SDLInputSource.h)
++	list(REMOVE_ITEM pcsx2USBSources USB/usb-pad/usb-pad-sdl-ff.cpp USB/usb-mic/audiodev-cubeb.cpp)
++	list(REMOVE_ITEM pcsx2USBHeaders USB/usb-pad/usb-pad-sdl-ff.h USB/usb-mic/audiodev-cubeb.h)
++	target_sources(PCSX2 PRIVATE
++		Switch2/Switch2Stubs.cpp
++		Android/AndroidPcapStubs.cpp)
++	target_compile_definitions(PCSX2_FLAGS INTERFACE PCSX2_NO_SDL PCSX2_NO_CUBEB)
++endif()
++
+ # common Sources
+ target_sources(PCSX2 PRIVATE
+ 	${pcsx2CDVDSources}
+@@ -1925,13 +1939,13 @@ target_link_libraries(PCSX2_FLAGS INTERFACE
+ 	libchdr
+ 	libzip::zip
+ 	cpuinfo
+-	cubeb
++	$<$<NOT:$<BOOL:${SWITCH2}>>:cubeb>
+ 	rcheevos
+ 	discord-rpc
+ 	simpleini
+ 	freesurround
+ 	Freetype::Freetype
+-	SDL3::SDL3
++	$<$<NOT:$<BOOL:${SWITCH2}>>:SDL3::SDL3>
+ 	ZLIB::ZLIB
+ 	LZ4::LZ4
+ 	SoundTouch::SoundTouch
+@@ -1971,7 +1985,7 @@ if(WIN32)
+ 		dwmapi.lib
+ 		OneCore.lib
+ 	)
+-elseif(NOT ANDROID AND NOT IOS)
++elseif(NOT ANDROID AND NOT IOS AND NOT SWITCH2)
+ 	# Android and iOS have no system libpcap; DEV9 uses Android/AndroidPcapStubs.cpp
+ 	# instead, so they must NOT link PCAP::PCAP. iOS additionally skips
+ 	# find_package(PCAP) (SearchForStuff.cmake), so the PCAP::PCAP target doesn't
+diff --git a/pcsx2/GS/GS.cpp b/pcsx2/GS/GS.cpp
+index 7c64e67..3083ee7 100644
+--- a/pcsx2/GS/GS.cpp
++++ b/pcsx2/GS/GS.cpp
+@@ -1411,7 +1411,27 @@ bool GSSaveSnapshotToMemory(u32 window_width, u32 window_height, bool apply_aspe
+ 		width, height, pixels);
+ }
+ 
+-#ifdef _WIN32
++#if defined(__SWITCH__)
++
++// [Ps2k2] Horizon no permite ver la misma memoria por varias direcciones. Se reservan las `repeat`
++// copias seguidas para que las lecturas que se salen un poco del final no fallen, pero solo la
++// primera es la memoria del GS: el código que escribe por las demás está desviado a la primera en
++// Switch 2 (GSRendererHWMultiISA.cpp).
++void* GSAllocateWrappedMemory(size_t size, size_t repeat)
++{
++	void* ptr = nullptr;
++	if (posix_memalign(&ptr, 0x10000, size * repeat) != 0)
++		return nullptr;
++	std::memset(ptr, 0, size * repeat);
++	return ptr;
++}
++
++void GSFreeWrappedMemory(void* ptr, size_t size, size_t repeat)
++{
++	std::free(ptr);
++}
++
++#elif defined(_WIN32)
+ 
+ void* GSAllocateWrappedMemory(size_t size, size_t repeat)
+ {
+diff --git a/pcsx2/GS/Renderers/HW/GSRendererHWMultiISA.cpp b/pcsx2/GS/Renderers/HW/GSRendererHWMultiISA.cpp
+index a014b6c..af0a1b7 100644
+--- a/pcsx2/GS/Renderers/HW/GSRendererHWMultiISA.cpp
++++ b/pcsx2/GS/Renderers/HW/GSRendererHWMultiISA.cpp
+@@ -974,8 +974,15 @@ static bool SpritesInMemory(const GSScanlineGlobalData& gd, const std::vector<GS
+ 	{
+ 		const int lo = gd.fzbr[b.rect.top].x + gd.fzbc[b.rect.left >> 2].x - 3 * page;
+ 		const int hi = gd.fzbr[b.rect.bottom - 1].x + gd.fzbc[(b.rect.right - 1) >> 2].x + 3 * page;
++#ifdef __SWITCH__
++		// [Ps2k2] Sin espejos de la memoria local del GS (GSAllocateWrappedMemory): solo lo que cae
++		// entero dentro de la primera copia va por aquí; lo demás, al rasterizador.
++		if (lo < 0 || hi > static_cast<int>(HALF_VM_SIZE))
++			return false;
++#else
+ 		if (lo < -static_cast<int>(HALF_VM_SIZE) || hi > 3 * static_cast<int>(HALF_VM_SIZE))
+ 			return false;
++#endif
+ 	}
+ 	return true;
+ }
+@@ -983,7 +990,11 @@ static bool SpritesInMemory(const GSScanlineGlobalData& gd, const std::vector<GS
+ // Where the copies' writers store a frame address from: the second of local memory's mapped copies.
+ static u8* FrameBase(const GSScanlineGlobalData& gd)
+ {
++#ifdef __SWITCH__
++	return static_cast<u8*>(gd.vm); // [Ps2k2] la única copia coherente
++#else
+ 	return static_cast<u8*>(gd.vm) + VM_SIZE;
++#endif
+ }
+ 
+ // Each pixel's byte offset from its row's start in the frame, for the pixels of one sprite row.
+diff --git a/pcsx2/GS/Renderers/SW/GSDrawScanlineCodeGenerator.arm64.cpp b/pcsx2/GS/Renderers/SW/GSDrawScanlineCodeGenerator.arm64.cpp
+index 1408881..3ac4716 100644
+--- a/pcsx2/GS/Renderers/SW/GSDrawScanlineCodeGenerator.arm64.cpp
++++ b/pcsx2/GS/Renderers/SW/GSDrawScanlineCodeGenerator.arm64.cpp
+@@ -26,6 +26,13 @@ static void* gsGetWritableCodePtr(void* rx_ptr)
+ {
+ 	return static_cast<u8*>(rx_ptr) + DarwinMisc::g_code_rw_offset;
+ }
++#elif defined(__SWITCH__)
++// [Ps2k2] kaiHEN: se escribe en staging; GSFunctionMap publica con FlushInstructionCache.
++#include "common/Switch2/S2Jit.h"
++static void* gsGetWritableCodePtr(void* rx_ptr)
++{
++	return S2Jit::Writable(static_cast<u8*>(rx_ptr));
++}
+ #else
+ static void* gsGetWritableCodePtr(void* rx_ptr) { return rx_ptr; }
+ #endif
+diff --git a/pcsx2/GS/Renderers/SW/GSSetupPrimCodeGenerator.arm64.cpp b/pcsx2/GS/Renderers/SW/GSSetupPrimCodeGenerator.arm64.cpp
+index b8971df..a385b4c 100644
+--- a/pcsx2/GS/Renderers/SW/GSSetupPrimCodeGenerator.arm64.cpp
++++ b/pcsx2/GS/Renderers/SW/GSSetupPrimCodeGenerator.arm64.cpp
+@@ -24,6 +24,13 @@ static void* gsGetWritableCodePtr(void* rx_ptr)
+ {
+ 	return static_cast<u8*>(rx_ptr) + DarwinMisc::g_code_rw_offset;
+ }
++#elif defined(__SWITCH__)
++// [Ps2k2] kaiHEN: se escribe en staging; GSFunctionMap publica con FlushInstructionCache.
++#include "common/Switch2/S2Jit.h"
++static void* gsGetWritableCodePtr(void* rx_ptr)
++{
++	return S2Jit::Writable(static_cast<u8*>(rx_ptr));
++}
+ #else
+ static void* gsGetWritableCodePtr(void* rx_ptr) { return rx_ptr; }
+ #endif
+diff --git a/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp b/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp
+index 417fe95..2dc1407 100644
+--- a/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp
++++ b/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp
+@@ -198,6 +198,57 @@ static bool TryOpenAdrenotoolsDriver(DynamicLibrary& library, const CustomDriver
+ }
+ #endif
+ 
++#ifdef __SWITCH__
++// [Ps2k2] En Switch 2 no hay libvulkan que abrir: el driver (OunceVK) va enlazado en el frontend,
++// que da su vkGetInstanceProcAddr. El resto de funciones globales salen de ahí.
++extern "C" PFN_vkGetInstanceProcAddr ps2k2_vk_get_instance_proc_addr(void);
++static bool s_switch_vulkan_loaded = false;
++
++bool Vulkan::IsVulkanLibraryLoaded()
++{
++	return s_switch_vulkan_loaded;
++}
++
++bool Vulkan::LoadVulkanLibrary(Error* error)
++{
++	pxAssertRel(!s_switch_vulkan_loaded, "Vulkan module is already loaded.");
++
++	vkGetInstanceProcAddr = ps2k2_vk_get_instance_proc_addr();
++	if (!vkGetInstanceProcAddr)
++	{
++		Error::SetStringView(error, "El frontend no dio vkGetInstanceProcAddr.");
++		return false;
++	}
++
++	bool required_functions_missing = false;
++#define VULKAN_MODULE_ENTRY_POINT(name, required) \
++	if (!name) \
++		name = reinterpret_cast<decltype(name)>(vkGetInstanceProcAddr(VK_NULL_HANDLE, #name)); \
++	if (!name && (required) && std::strcmp(#name, "vkDestroyInstance") != 0) \
++	{ \
++		ERROR_LOG("Vulkan: Failed to load required module function {}", #name); \
++		required_functions_missing = true; \
++	}
++#include "VKEntryPoints.inl"
++#undef VULKAN_MODULE_ENTRY_POINT
++
++	if (required_functions_missing)
++	{
++		ResetVulkanLibraryFunctionPointers();
++		Error::SetStringView(error, "Faltan funciones de Vulkan en el driver.");
++		return false;
++	}
++
++	s_switch_vulkan_loaded = true;
++	return true;
++}
++
++void Vulkan::UnloadVulkanLibrary()
++{
++	ResetVulkanLibraryFunctionPointers();
++	s_switch_vulkan_loaded = false;
++}
++#else
+ bool Vulkan::IsVulkanLibraryLoaded()
+ {
+ 	return s_vulkan_library.IsOpen();
+@@ -286,6 +337,7 @@ void Vulkan::UnloadVulkanLibrary()
+ 	ResetVulkanLibraryFunctionPointers();
+ 	s_vulkan_library.Close();
+ }
++#endif // __SWITCH__
+ 
+ bool Vulkan::LoadVulkanInstanceFunctions(VkInstance instance, WindowInfo::Type wsi)
+ {
+diff --git a/pcsx2/Input/InputManager.cpp b/pcsx2/Input/InputManager.cpp
+index 033ef5c..af6d9e5 100644
+--- a/pcsx2/Input/InputManager.cpp
++++ b/pcsx2/Input/InputManager.cpp
+@@ -1944,7 +1944,9 @@ void InputManager::UpdateInputSourceState(SettingsInterface& si, std::unique_loc
+ 	}
+ }
+ 
++#ifndef PCSX2_NO_SDL
+ #include "Input/SDLInputSource.h"
++#endif
+ 
+ #ifdef _WIN32
+ #include "Input/DInputSource.h"
+@@ -1953,7 +1955,9 @@ void InputManager::UpdateInputSourceState(SettingsInterface& si, std::unique_loc
+ 
+ void InputManager::ReloadSources(SettingsInterface& si, std::unique_lock<std::mutex>& settings_lock)
+ {
++#ifndef PCSX2_NO_SDL
+ 	UpdateInputSourceState<SDLInputSource>(si, settings_lock, InputSourceType::SDL);
++#endif
+ #ifdef _WIN32
+ 	UpdateInputSourceState<DInputSource>(si, settings_lock, InputSourceType::DInput);
+ 	UpdateInputSourceState<XInputSource>(si, settings_lock, InputSourceType::XInput);
+diff --git a/pcsx2/Memory.cpp b/pcsx2/Memory.cpp
+index 352adcc..b004dec 100644
+--- a/pcsx2/Memory.cpp
++++ b/pcsx2/Memory.cpp
+@@ -54,6 +54,9 @@ BIOS
+ #include "common/Darwin/DarwinMisc.h"
+ #include <TargetConditionals.h>
+ #endif
++#ifdef __SWITCH__
++#include "common/Switch2/S2Jit.h"
++#endif
+ 
+ namespace Ps2MemSize
+ {
+@@ -141,7 +144,15 @@ bool SysMemory::AllocateMemoryMap()
+ 	}
+ 
+ 	Console.WriteLn("@@MAC_MEMMAP@@ code_area_begin size=%zu", static_cast<size_t>(HostMemoryMap::CodeSize));
+-#if defined(__APPLE__) && TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
++#if defined(__SWITCH__)
++	// [Ps2k2] Switch 2: el código va al JIT de kaiHEN, una zona RX y otra de staging del mismo tamaño
++	// en direcciones distintas (S2Jit::g_code_rw_offset). Es el mismo modelo que el doble mapeo de
++	// iOS, así que los recompiladores escriben por armGetWritableCodePtr y publican al vaciar caché.
++	// Sin JIT (kaiHEN ausente o sin memoria) se sigue con los intérpretes.
++	s_code_memory = S2Jit::Create(HostMemoryMap::CodeSize);
++	if (!s_code_memory)
++		Console.Warning("Switch 2: sin JIT de kaiHEN; se usan los intérpretes (muy lento).");
++#elif defined(__APPLE__) && TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
+ 	// [iOS] Code is allocated separately via DarwinMisc dual-mapping (W^X RW/RX aliases),
+ 	// not through SharedMemoryMappingArea. iOS rejects PROT_NONE MAP_JIT and MAP_FIXED+MAP_JIT,
+ 	// so the generic SharedMemoryMappingArea code path is unusable here.
+@@ -288,7 +299,9 @@ void SysMemory::ReleaseMemoryMap()
+ {
+ 	if (s_code_memory)
+ 	{
+-#if defined(__APPLE__) && TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
++#if defined(__SWITCH__)
++		S2Jit::Destroy();
++#elif defined(__APPLE__) && TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
+ 		DarwinMisc::MunmapCodeDualMap(s_code_memory, HostMemoryMap::CodeSize);
+ #else
+ 		if (s_code_mapping_area)
+diff --git a/pcsx2/Memory.h b/pcsx2/Memory.h
+index 242fb0c..6699102 100644
+--- a/pcsx2/Memory.h
++++ b/pcsx2/Memory.h
+@@ -84,7 +84,13 @@ namespace HostMemoryMap
+ 
+ 	// Software Renderer JIT buffer (64mb)
+ 	static constexpr u32 SWrecOffset = VIFUnpackRecOffset + VIFUnpackRecSize;
++#ifdef __SWITCH__
++	// Ps2k2: en Switch 2 el renderer es Vulkan; el rasterizador por software solo se usa de apoyo, y
++	// cada MB de código cuesta el doble (zona RX + staging de kaiHEN).
++	static constexpr u32 SWrecSize = 0x01000000;
++#else
+ 	static constexpr u32 SWrecSize = 0x04000000;
++#endif
+ 
+ 	// Overall size.
+ 	static constexpr u32 CodeSize = SWrecOffset + SWrecSize; // 305 mb
+diff --git a/pcsx2/SIO/Pad/Pad.cpp b/pcsx2/SIO/Pad/Pad.cpp
+index dc6eaa1..95ee1eb 100644
+--- a/pcsx2/SIO/Pad/Pad.cpp
++++ b/pcsx2/SIO/Pad/Pad.cpp
+@@ -12,7 +12,9 @@
+ #include "SIO/Pad/PadNotConnected.h"
+ #include "SIO/Sio.h"
+ 
++#ifndef PCSX2_NO_SDL
+ #include "Input/SDLInputSource.h"
++#endif
+ 
+ #include "IconsFontAwesome.h"
+ 
+@@ -185,7 +187,9 @@ void Pad::SetDefaultControllerConfig(SettingsInterface& si)
+ 	si.SetBoolValue("Pad", "MultitapPort2", false);
+ 	si.SetFloatValue("Pad", "PointerXScale", 8.0f);
+ 	si.SetFloatValue("Pad", "PointerYScale", 8.0f);
++#ifndef PCSX2_NO_SDL
+ 	SDLInputSource::ResetRGBForAllPlayers(si);
++#endif
+ 
+ 	// PCSX2 Controller Settings - Default pad types and parameters.
+ 	for (u32 i = 0; i < Pad::NUM_CONTROLLER_PORTS; i++)
+diff --git a/pcsx2/Switch2/Switch2Stubs.cpp b/pcsx2/Switch2/Switch2Stubs.cpp
+new file mode 100644
+index 0000000..5151403
+--- /dev/null
++++ b/pcsx2/Switch2/Switch2Stubs.cpp
+@@ -0,0 +1,109 @@
++// SPDX-FileCopyrightText: 2026 Ps2k2
++// SPDX-License-Identifier: GPL-3.0+
++
++// Ps2k2: lo que Switch 2 no tiene, para el núcleo libretro (igual que Apple/AppleEmbeddedStubs.cpp).
++// No hay unidad óptica, ni libcurl, ni SDL, ni cubeb: la entrada, el audio y la red del frontend
++// van por libretro, así que todo lo de aquí responde "no disponible" de forma honesta.
++
++#include "PrecompiledHeader.h"
++
++#include "CDVD/CDVDdiscReader.h"
++#include "Host/AudioStream.h"
++
++#include "common/Error.h"
++#include "common/HTTPDownloader.h"
++
++std::unique_ptr<HTTPDownloader> HTTPDownloader::Create(std::string user_agent)
++{
++	return nullptr;
++}
++
++// Audio del sistema: el núcleo libretro entrega las muestras al frontend; ningún backend propio.
++std::vector<std::pair<std::string, std::string>> AudioStream::GetCubebDriverNames()
++{
++	return {};
++}
++
++std::vector<AudioStream::DeviceInfo> AudioStream::GetCubebOutputDevices(const char* driver)
++{
++	return {};
++}
++
++std::unique_ptr<AudioStream> AudioStream::CreateCubebAudioStream(u32 sample_rate, const AudioStreamParameters& parameters,
++	const char* driver_name, const char* device_name, bool stretch_enabled, Error* error)
++{
++	Error::SetStringView(error, "Switch 2: no hay cubeb; el audio va por el frontend.");
++	return nullptr;
++}
++
++std::unique_ptr<AudioStream> AudioStream::CreateSDLAudioStream(u32 sample_rate, const AudioStreamParameters& parameters,
++	bool stretch_enabled, Error* error)
++{
++	Error::SetStringView(error, "Switch 2: no hay SDL; el audio va por el frontend.");
++	return nullptr;
++}
++
++// Unidad óptica: no existe.
++std::vector<std::string> GetOpticalDriveList()
++{
++	return {};
++}
++
++void GetValidDrive(std::string& drive)
++{
++	drive.clear();
++}
++
++IOCtlSrc::IOCtlSrc(std::string filename)
++{
++}
++
++IOCtlSrc::~IOCtlSrc()
++{
++}
++
++bool IOCtlSrc::Reopen(Error* error)
++{
++	return false;
++}
++
++bool IOCtlSrc::DiscReady()
++{
++	return false;
++}
++
++u32 IOCtlSrc::GetSectorCount() const
++{
++	return 0;
++}
++
++s32 IOCtlSrc::GetMediaType() const
++{
++	return 0;
++}
++
++const std::vector<toc_entry>& IOCtlSrc::ReadTOC() const
++{
++	static const std::vector<toc_entry> empty;
++	return empty;
++}
++
++bool IOCtlSrc::ReadSectors2048(u32 sector, u32 count, u8* buffer) const
++{
++	return false;
++}
++
++bool IOCtlSrc::ReadSectors2352(u32 sector, u32 count, u8* buffer) const
++{
++	return false;
++}
++
++bool IOCtlSrc::ReadTrackSubQ(cdvdSubQ* subq) const
++{
++	return false;
++}
++
++u32 IOCtlSrc::GetLayerBreakAddress() const
++{
++	return 0;
++}
+diff --git a/pcsx2/USB/usb-mic/usb-mic.cpp b/pcsx2/USB/usb-mic/usb-mic.cpp
+index 92bba78..2597e41 100644
+--- a/pcsx2/USB/usb-mic/usb-mic.cpp
++++ b/pcsx2/USB/usb-mic/usb-mic.cpp
+@@ -35,7 +35,7 @@
+ // Android: Oboe is the platform's audio backend, so the mic device talks to AAudio through it.
+ // The cubeb path below stays for every other platform (and as the fallback when oboe is disabled).
+ #include "USB/usb-mic/audiodev-oboe.h"
+-#else
++#elif !defined(PCSX2_NO_CUBEB)
+ #include "USB/usb-mic/audiodev-cubeb.h"
+ #endif
+ #include "USB/usb-mic/audio.h"
+@@ -1330,6 +1330,9 @@ std::unique_ptr<AudioDevice> AudioDevice::CreateDevice(AudioDir dir, u32 channel
+ {
+ #if ARMSX2_USE_OBOE
+ 	return std::make_unique<usb_mic::audiodev_oboe::OboeAudioDevice>(dir, channels, std::move(devname), latency);
++#elif defined(PCSX2_NO_CUBEB)
++	// Ps2k2: sin dispositivo de audio del sistema; el micrófono USB queda mudo.
++	return std::make_unique<usb_mic::audiodev_noop::NoopAudioDevice>(dir, channels);
+ #else
+ 	return std::make_unique<usb_mic::audiodev_cubeb::CubebAudioDevice>(dir, channels, std::move(devname), latency);
+ #endif
+@@ -1339,6 +1342,8 @@ std::vector<std::pair<std::string, std::string>> AudioDevice::GetInputDeviceList
+ {
+ #if ARMSX2_USE_OBOE
+ 	return usb_mic::audiodev_oboe::OboeAudioDevice::GetDeviceList(true);
++#elif defined(PCSX2_NO_CUBEB)
++	return {};
+ #else
+ 	return usb_mic::audiodev_cubeb::CubebAudioDevice::GetDeviceList(true);
+ #endif
+@@ -1348,6 +1353,8 @@ std::vector<std::pair<std::string, std::string>> AudioDevice::GetOutputDeviceLis
+ {
+ #if ARMSX2_USE_OBOE
+ 	return usb_mic::audiodev_oboe::OboeAudioDevice::GetDeviceList(false);
++#elif defined(PCSX2_NO_CUBEB)
++	return {};
+ #else
+ 	return usb_mic::audiodev_cubeb::CubebAudioDevice::GetDeviceList(false);
+ #endif
+diff --git a/pcsx2/USB/usb-pad/usb-pad.cpp b/pcsx2/USB/usb-pad/usb-pad.cpp
+index 3356134..c2ee046 100644
+--- a/pcsx2/USB/usb-pad/usb-pad.cpp
++++ b/pcsx2/USB/usb-pad/usb-pad.cpp
+@@ -5,7 +5,9 @@
+ #include "IconsFontAwesome.h"
+ #include "IconsPromptFont.h"
+ #include "USB/qemu-usb/USBinternal.h"
++#ifndef PCSX2_NO_SDL
+ #include "USB/usb-pad/usb-pad-sdl-ff.h"
++#endif
+ #include "USB/USB.h"
+ #include "Host.h"
+ #include "StateWrapper.h"
+@@ -606,7 +608,9 @@ namespace usb_pad
+ 			return;
+ 
+ 		mFFdev.reset();
++#ifndef PCSX2_NO_SDL
+ 		mFFdev = SDLFFDevice::Create(mFFdevName);
++#endif
+ 	}
+ 
+ 	static void pad_handle_data(USBDevice* dev, USBPacket* p)
+diff --git a/pcsx2/arm64/AsmHelpers.cpp b/pcsx2/arm64/AsmHelpers.cpp
+index 9d36f98..f38bf48 100644
+--- a/pcsx2/arm64/AsmHelpers.cpp
++++ b/pcsx2/arm64/AsmHelpers.cpp
+@@ -14,6 +14,9 @@
+ #ifdef __APPLE__
+ #include "common/Darwin/DarwinMisc.h"
+ #endif
++#ifdef __SWITCH__
++#include "common/Switch2/S2Jit.h"
++#endif
+ 
+ const vixl::aarch64::Register& armWRegister(int n)
+ {
+@@ -138,6 +141,9 @@ u8* armGetWritableCodePtr(u8* rx_ptr)
+ 	if (DarwinMisc::g_code_rw_offset != 0 && p >= DarwinMisc::GetJitBase() && p < DarwinMisc::GetJitEnd())
+ 		return rx_ptr + DarwinMisc::g_code_rw_offset;
+ 	return rx_ptr;
++#elif defined(__SWITCH__)
++	// [Ps2k2] kaiHEN: RX y staging en direcciones distintas, igual que el doble mapeo de iOS.
++	return S2Jit::Writable(rx_ptr);
+ #else
+ 	return rx_ptr;
+ #endif
+@@ -208,7 +214,14 @@ void armPatchCodeWord(void* site, u32 instr)
+ 	u8* const rx_site = static_cast<u8*>(site);
+ 
+ 	bool in_open_window = false;
++#ifdef __SWITCH__
++	// [Ps2k2] Con kaiHEN no hay ventanas de escritura: lo que se escribe en staging solo llega a RX
++	// al publicarse. Un sitio dentro de la "ventana" puede ser del bloque anterior, ya publicado, así
++	// que cada parche se publica él solo (EndCodeWriteRange de 4 bytes).
++	if (false)
++#else
+ 	if (s_arm_block_start)
++#endif
+ 	{
+ 		static const uintptr_t page_mask = []() {
+ 			size_t page_size = HostSys::GetRuntimePageSize();
+@@ -275,7 +288,9 @@ void ArmCodePatchFlusher::Finish()
+ 	if (m_lines.empty())
+ 		return;
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) || defined(__SWITCH__)
++	// [Ps2k2] En Switch 2 HostSys::FlushInstructionCache es además la publicación de kaiHEN (staging
++	// -> RX): se agrupan las líneas tocadas en tramos y se publica uno por petición.
+ 	// sys_icache_invalidate (via HostSys::FlushInstructionCache) is the only
+ 	// interface that stays correct under iOS dual-map and Legacy W^X, so touched
+ 	// lines are coalesced into runs, one call per run. A run also invalidates
+diff --git a/pcsx2/vtlb.cpp b/pcsx2/vtlb.cpp
+index 39153a5..f8637d3 100644
+--- a/pcsx2/vtlb.cpp
++++ b/pcsx2/vtlb.cpp
+@@ -1422,7 +1422,8 @@ bool vtlb_Core_Alloc()
+ 			// 4 GB virtual reservation can fail on devices with limited VA space
+ 			// (e.g. iPhone SE 2 with 4 GB RAM under LiveContainer). On iOS we
+ 			// continue without fastmem instead of aborting boot.
+-#if TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
++#if (TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR) || defined(__SWITCH__)
++			// [Ps2k2] Switch 2 tampoco puede: Horizon no permite espejos de memoria. Se usa el vtlb.
+ 			Console.Warning("Fastmem disabled: 4 GB virtual-address reservation failed; continuing without fastmem");
+ 			vtlbdata.fastmem_base = 0;
+ 			EmuConfig.Cpu.Recompiler.EnableFastmem = false;
+@@ -1562,9 +1563,15 @@ vtlb_ProtectionMode mmap_GetRamPageInfo(u32 paddr)
+ 	if (!ptr || rampage >= Ps2MemSize::ExposedRam)
+ 		return ProtMode_NotRequired; //not in ram, no tracking done ...
+ 
++#ifdef __SWITCH__
++	// [Ps2k2] Sin manejador de excepciones de usuario en Horizon no se puede proteger la RAM del EE
++	// contra escritura: todo bloque en RAM lleva la comprobación manual de su código.
++	return ProtMode_Manual;
++#else
+ 	rampage >>= __pageshift;
+ 
+ 	return m_PageProtectInfo[rampage].Mode;
++#endif
+ }
+ 
+ // paddr - physically mapped PS2 address
+@@ -1593,6 +1600,12 @@ void mmap_MarkCountedRamPage(u32 paddr)
+ 
+ 	m_PageProtectInfo[rampage].ReverseRamMap = paddr;
+ 
++#ifdef __SWITCH__
++	// [Ps2k2] Ver mmap_GetRamPageInfo: la página se queda en modo manual.
++	m_PageProtectInfo[rampage].Mode = ProtMode_Manual;
++	return;
++#endif
++
+ 	if (m_PageProtectInfo[rampage].Mode == ProtMode_Write)
+ 		return; // skip town if we're already protected.
+ 

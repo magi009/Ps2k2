@@ -1,0 +1,5 @@
+Copia aquí tus juegos de PS2 (volcados de tus propios discos).
+Formatos: .iso, .chd, .cso, .zso, .gz, .cue + .bin, .elf, .m3u y también dentro de .zip/.rar/.7z
+(los comprimidos se descomprimen en extracted/ al jugar; un .iso de DVD ocupa varios GB).
+Recomendado: .chd (ocupa menos y se lee directamente, sin descomprimir).
+Puedes usar subcarpetas.

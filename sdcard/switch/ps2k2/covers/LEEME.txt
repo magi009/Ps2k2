@@ -1,0 +1,6 @@
+Portadas de los juegos.
+- Con internet, Ps2k2 descarga aquí la portada de cada juego automáticamente (libretro-thumbnails).
+- Para usar una tuya: copia una imagen .png o .jpg con EXACTAMENTE el mismo nombre que el juego.
+  Ejemplo: roms/Shadow of the Colossus (USA).chd
+        -> covers/Shadow of the Colossus (USA).png
+- Tu imagen siempre tiene prioridad y nunca se sobrescribe sola.

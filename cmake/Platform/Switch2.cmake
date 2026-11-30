@@ -1,0 +1,24 @@
+# Plataforma "Switch2" para CMake: Horizon con newlib (devkitA64) y libounce.
+# Se comporta como un UNIX sin bibliotecas dinámicas.
+set(SWITCH2 TRUE)
+set(UNIX 1)
+
+set(CMAKE_EXECUTABLE_SUFFIX ".elf")
+set(CMAKE_STATIC_LIBRARY_PREFIX "lib")
+set(CMAKE_STATIC_LIBRARY_SUFFIX ".a")
+set(CMAKE_SHARED_LIBRARY_PREFIX "lib")
+set(CMAKE_SHARED_LIBRARY_SUFFIX ".so")
+set(CMAKE_SHARED_MODULE_PREFIX "lib")
+set(CMAKE_SHARED_MODULE_SUFFIX ".so")
+set(CMAKE_FIND_LIBRARY_PREFIXES "lib")
+set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
+set(CMAKE_DL_LIBS "")
+
+set(CMAKE_C_COMPILE_OPTIONS_PIC "-fPIE")
+set(CMAKE_CXX_COMPILE_OPTIONS_PIC "-fPIE")
+set(CMAKE_C_COMPILE_OPTIONS_PIE "-fPIE")
+set(CMAKE_CXX_COMPILE_OPTIONS_PIE "-fPIE")
+
+set_property(GLOBAL PROPERTY TARGET_SUPPORTS_SHARED_LIBS FALSE)
+
+include(Platform/UnixPaths OPTIONAL)

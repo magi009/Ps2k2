@@ -1,0 +1,5 @@
+Coloca aquí la BIOS volcada de TU PlayStation 2 (no se incluye ninguna).
+- Es un archivo de 4 MB (los modelos tardíos pueden tener algo más). El nombre da igual:
+  el emulador reconoce la región y la versión por su contenido.
+- Puedes volcarla desde tu PS2 con un programa casero de volcado de BIOS.
+- Con varias BIOS, el núcleo usa la primera válida que encuentra.
