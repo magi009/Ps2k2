@@ -88,10 +88,21 @@ done_mark() { [ -f "$PREFIX/.done-$1" ]; }
 mark() { touch "$PREFIX/.done-$1"; }
 
 if ! done_mark zlib; then
+	# El CMake de zlib crea a la vez la biblioteca "compartida" y la estática, y en Switch 2 las dos se
+	# llaman libz.a: se compila a mano, que son 15 ficheros.
 	rm -rf "zlib-$ZLIB"; tar xf "zlib-$ZLIB.tar.gz"
-	build "zlib-$ZLIB" -DZLIB_BUILD_EXAMPLES=OFF
-	# Solo la estática, con el nombre que esperan los demás
-	rm -f "$PREFIX"/lib/libz.so* ; [ -f "$PREFIX/lib/libz.a" ] || cp "$PREFIX/lib/libzlibstatic.a" "$PREFIX/lib/libz.a"
+	echo "=== zlib-$ZLIB"
+	(
+		cd "zlib-$ZLIB"
+		CC="$DEVKITPRO/devkitA64/bin/aarch64-none-elf-gcc"
+		for f in adler32 compress crc32 deflate gzclose gzlib gzread gzwrite inflate infback inftrees inffast trees uncompr zutil; do
+			"$CC" ${PS2K2_CPU_FLAGS:-} -mtp=soft -fPIE -O2 -ffunction-sections -fdata-sections -D__SWITCH__ -DHAVE_UNISTD_H -c "$f.c" -o "$f.o"
+		done
+		"$DEVKITPRO/devkitA64/bin/aarch64-none-elf-ar" rcs libz.a ./*.o
+		mkdir -p "$PREFIX/lib" "$PREFIX/include"
+		cp libz.a "$PREFIX/lib/"
+		cp zlib.h zconf.h "$PREFIX/include/"
+	)
 	mark zlib
 fi
 
