@@ -816,7 +816,7 @@ index 0000000..079b2a4
 +}
 diff --git a/common/Switch2/S2Jit.h b/common/Switch2/S2Jit.h
 new file mode 100644
-index 0000000..2be9377
+index 0000000..fab2b91
 --- /dev/null
 +++ b/common/Switch2/S2Jit.h
 @@ -0,0 +1,60 @@
@@ -850,14 +850,14 @@ index 0000000..2be9377
 +	uptr GetJitBase();
 +	uptr GetJitEnd();
 +
-+	__fi bool Contains(const void* rx)
++	inline bool Contains(const void* rx)
 +	{
 +		const uptr p = reinterpret_cast<uptr>(rx);
 +		return p >= GetJitBase() && p < GetJitEnd();
 +	}
 +
 +	/// rx -> staging dentro de la zona JIT; identidad fuera de ella.
-+	__fi u8* Writable(u8* rx)
++	inline u8* Writable(u8* rx)
 +	{
 +		return Contains(rx) ? rx + g_code_rw_offset : rx;
 +	}
