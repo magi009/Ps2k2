@@ -86,6 +86,7 @@ clean:
 dist: all
 	@rm -rf dist && cp -r sdcard dist && cp $(TARGET).nro dist/switch/ps2k2/
 	@cp config/ps2k2.ini dist/switch/ps2k2/config/
+	@if [ -d third_party/resources ]; then mkdir -p dist/switch/ps2k2/resources && cp -r third_party/resources/. dist/switch/ps2k2/resources/; fi
 	@echo "Copia el contenido de dist/ a la raíz de tu microSD"
 
 #---------------------------------------------------------------------------------

@@ -20,6 +20,8 @@ public:
 
     void beginFrame();
     void endFrame();
+    // La GPU se perdió (VK_ERROR_DEVICE_LOST): hay que soltar el dispositivo del núcleo y crear uno nuevo
+    bool deviceLost() const { return lost_; }
 
     // Imagen del núcleo (tras set_image) o frame por software
     void presentCore(unsigned w, unsigned h, int vx, int vy, int vw, int vh, bool linear);
@@ -121,6 +123,7 @@ private:
     VkSemaphore acquired_[kFrames] = {};
     uint32_t frame_ = 0, imageIdx_ = 0;
     bool inFrame_ = false, acquiredOk_ = false;
+    bool lost_ = false;
     VkImageLayout swapLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
 
     // Estado del núcleo para este frame

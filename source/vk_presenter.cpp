@@ -168,7 +168,7 @@ void VkPresenter::destroyDeviceObjects() {
     uiPass_ = VK_NULL_HANDLE;
     vkDestroyCommandPool(dev_, pool_, nullptr);
     pool_ = VK_NULL_HANDLE;
-    hasCoreImg_ = false; pendingGame_ = false; frame_ = 0; inFrame_ = false;
+    hasCoreImg_ = false; pendingGame_ = false; frame_ = 0; inFrame_ = false; lost_ = false;
 }
 
 void VkPresenter::destroyDevice() {
@@ -709,6 +709,7 @@ void VkPresenter::endFrame() {
         VKDIAG("[vk] frame: cmds núcleo=%zu esperas=%zu señales=%zu layout final=%d submit=%d",
                coreCmds_.size(), wait.size(), signal.size(), swapLayout_, sr);
         if (sr != VK_SUCCESS) { static unsigned n = 0; if (n++ < 10) LOGI("[vk] vkQueueSubmit = %d", sr); }
+        if (sr == VK_ERROR_DEVICE_LOST && !lost_) { lost_ = true; LOGI("[vk] GPU perdida (VK_ERROR_DEVICE_LOST)"); }
         if (acquiredOk_) {
             VkPresentInfoKHR pi = {VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
             pi.waitSemaphoreCount = 1; pi.pWaitSemaphores = &renderDone_[imageIdx_];

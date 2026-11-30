@@ -80,6 +80,14 @@ int main(int argc, char** argv) {
 
         // Carga/cierre de juego fuera de cualquier frame (Vulkan puede cambiar de dispositivo)
         if (menu.pendingUnload) { menu.pendingUnload = false; core.unloadGame(); }
+        // La GPU se cayó con el juego: se cierra, el frontend crea un dispositivo nuevo y se avisa en el menú
+        if (core.loaded() && video.gpuLost()) {
+            LOGI("[main] GPU perdida: se cierra el juego y se recrea el dispositivo");
+            core.unloadGame();
+            menu.open = true;
+            menu.setError("La GPU de la Switch 2 dejó de responder con este juego. Prueba en Ajustes > GS "
+                          "\"Compatibilidad de GPU: máxima\" o el renderizador Software, y manda logs/ps2k2.log.");
+        }
         if (menu.pendingReset) { menu.pendingReset = false; core.reset(); }
         // Tras cargar con "Load": el estado se aplica a los pocos ciclos, con el renderizador ya listo
         auto loaded = [&](const std::string& rom) {

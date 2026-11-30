@@ -48,6 +48,7 @@ public:
     float gpuMs() const;                 // GPU usada por PSX-K2 en cada frame (posprocesado + interfaz)
 
     bool isVulkan() const { return vk_ != nullptr; }
+    bool gpuLost() const;
     retro_hw_render_interface_vulkan* vkInterface();
     void resetCoreImage();
     void vkReleaseCoreDevice();

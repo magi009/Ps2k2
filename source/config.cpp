@@ -96,6 +96,11 @@ Config::Config() {
         {{"Exactas", "Accurate"}, {"Sin lecturas", "Disable Readbacks"}, {"Sin sincronizar (rápido)", "Unsynchronized"}}, 0,
         "Cuando el juego lee lo que dibujó el GS (efectos, capturas internas). Exactas es lo correcto; "
         "Sin sincronizar evita parones en algunos juegos con riesgo de errores visuales.", false},
+    {"gpu_compat", "Compatibilidad de GPU", C_GS, "armsx2_s2_gpu",
+        {{"Segura (recomendada)", "safe"}, {"Máxima", "max"}, {"Completa (experimental)", "full"}}, 0,
+        "Qué caminos de Vulkan usa el GS en la GPU de la Switch 2. Segura: los clásicos de PCSX2. Máxima: además "
+        "lee el destino por copias, más lento pero lo más fiable si la imagen falla o la GPU se cae. Completa: los "
+        "caminos experimentales de ARMSX2, sin probar aún en Switch 2. Se aplica al volver a cargar el juego.", true},
     {"widescreen", "Parches de pantalla ancha", C_GS, "armsx2_widescreen_patches", OFFON, 0,
         "Panorámico real (16:9) en los juegos que tienen parche en la base de datos. El modo de pantalla "
         "Panorámico lo activa solo. Se aplica al reiniciar el juego.", true},

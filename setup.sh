@@ -85,6 +85,13 @@ fi
 git -C "$A" apply --whitespace=nowarn "$TOP/core/armsx2-switch2.patch"
 echo "ARMSX2 $ARMSX2_COMMIT parcheado para Switch 2"
 
+# Recursos del núcleo que van en la microSD (fuentes del OSD y bases de datos de juegos; nada de Sony)
+rm -rf third_party/resources && mkdir -p third_party/resources/fonts
+cp "$A"/bin/resources/fonts/Roboto-Regular.ttf "$A"/bin/resources/fonts/Roboto-Regular-copyright \
+   "$A"/bin/resources/fonts/RobotoMono-Medium.ttf "$A"/bin/resources/fonts/fa-solid-900.ttf \
+   "$A"/bin/resources/fonts/promptfont.otf "$A"/bin/resources/fonts/promptfont-license third_party/resources/fonts/
+cp "$A"/bin/resources/GameIndex.yaml "$A"/bin/resources/RedumpDatabase.yaml third_party/resources/
+
 # 3) Dependencias del núcleo (se pueden cachear entre compilaciones)
 export PS2K2_DEPS_PREFIX="${PS2K2_DEPS:-$TOP/third_party/deps}"
 bash deps/build-deps.sh "$PS2K2_DEPS_PREFIX" "$A"

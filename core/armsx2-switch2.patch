@@ -407,6 +407,28 @@ index bac3beb..a3d6729 100644
  	// Allow crash handler to be invoked from a signal. Logs what it can, writes
  	// "Aborting application." to stderr, and returns having put back the
  	// action installed before our handlers, so that the retried instruction
+diff --git a/common/FileSystem.cpp b/common/FileSystem.cpp
+index c7df1d2..d0e6720 100644
+--- a/common/FileSystem.cpp
++++ b/common/FileSystem.cpp
+@@ -2976,6 +2976,17 @@ bool FileSystem::RenamePath(const char* old_path, const char* new_path, Error* e
+ 		return true;
+ 	}
+ 
++#ifdef __SWITCH__
++	// En Horizon rename() no reemplaza un destino que ya existe (EEXIST), a diferencia de POSIX.
++	if (rename(old_path, new_path) == 0)
++		return true;
++	if (errno == EEXIST)
++	{
++		struct stat st;
++		if (stat(new_path, &st) == 0 && !S_ISDIR(st.st_mode))
++			unlink(new_path);
++	}
++#endif
+ 	if (rename(old_path, new_path) != 0)
+ 	{
+ 		const int err = errno;
 diff --git a/common/HostSys.h b/common/HostSys.h
 index f8264f0..a063ddf 100644
 --- a/common/HostSys.h
@@ -458,6 +480,39 @@ index 8bb2e79..3b377cb 100644
  
  Threading::KernelSemaphore::KernelSemaphore()
  {
+diff --git a/common/Switch2/S2Gpu.h b/common/Switch2/S2Gpu.h
+new file mode 100644
+index 0000000..bea66cb
+--- /dev/null
++++ b/common/Switch2/S2Gpu.h
+@@ -0,0 +1,27 @@
++// SPDX-FileCopyrightText: 2026 Ps2k2
++// SPDX-License-Identifier: GPL-3.0+
++//
++// Ps2k2: nivel de compatibilidad de la GPU de Switch 2 (NVK) para el GS en Vulkan. Lo fija la opción
++// armsx2_s2_gpu al arrancar y lo lee GSDeviceVK al resolver las reglas del controlador.
++
++#pragma once
++
++namespace S2Gpu
++{
++	enum Level : int
++	{
++		Safe = 0,     ///< sin programa de filas, sin bucle de realimentación declarado, sin push descriptors
++		Maximum = 1,  ///< además: lectura del RT por copia, vértice provocador por software, sin dual-source
++		Full = 2,     ///< el comportamiento de ARMSX2 sin tocar
++	};
++
++	inline int level = Safe;
++
++	/// Envíos del GS que se comprueban esperando a la GPU: así un fallo dice qué envío lo causó.
++	inline constexpr unsigned kCheckedSubmits = 240;
++
++	inline const char* Name(int l)
++	{
++		return l == Maximum ? "máxima compatibilidad" : l == Full ? "completa" : "segura";
++	}
++} // namespace S2Gpu
 diff --git a/common/Switch2/S2HostSys.cpp b/common/Switch2/S2HostSys.cpp
 new file mode 100644
 index 0000000..73cb621
@@ -893,10 +948,10 @@ index 0000000..fab2b91
 +} // namespace S2Jit
 diff --git a/common/Switch2/S2Misc.cpp b/common/Switch2/S2Misc.cpp
 new file mode 100644
-index 0000000..86ddf9e
+index 0000000..30a22cd
 --- /dev/null
 +++ b/common/Switch2/S2Misc.cpp
-@@ -0,0 +1,226 @@
+@@ -0,0 +1,218 @@
 +// SPDX-FileCopyrightText: 2026 Ps2k2
 +// SPDX-License-Identifier: GPL-3.0+
 +//
@@ -924,24 +979,16 @@ index 0000000..86ddf9e
 +	return total;
 +}
 +
-+// libounce reserva al arrancar casi toda la memoria del proceso como heap, así que para el sistema
-+// está "usada" aunque esté libre. Lo disponible es lo que queda dentro del heap de newlib: lo que aún no
-+// ha pedido malloc (entre sbrk y el final) más los huecos libres de malloc, más lo que quede fuera.
-+extern "C" char* fake_heap_end;
-+
++// libounce reserva al arrancar casi toda la memoria del proceso como su montón, así que para el sistema está
++// "usada" aunque esté libre. Lo disponible es lo libre dentro de ese montón (lo mismo que mide el frontend)
++// más lo que el proceso aún no tenga asignado.
 +u64 GetAvailablePhysicalMemory()
 +{
 +	u64 total = 0, used = 0;
 +	svcGetInfo(&total, InfoType_TotalMemorySize, CUR_PROCESS_HANDLE, 0);
 +	svcGetInfo(&used, InfoType_UsedMemorySize, CUR_PROCESS_HANDLE, 0);
-+	u64 avail = (total > used) ? (total - used) : 0;
-+
-+	const uptr brk = reinterpret_cast<uptr>(sbrk(0));
-+	const uptr end = reinterpret_cast<uptr>(fake_heap_end);
-+	if (brk != static_cast<uptr>(-1) && end > brk)
-+		avail += end - brk;
-+	avail += static_cast<u64>(mallinfo().fordblks);
-+	return avail;
++	const u64 outside = (total > used) ? (total - used) : 0;
++	return outside + static_cast<u64>(heapGetFreeSize());
 +}
 +
 +// El contador del sistema (CNTPCT, 19,2 MHz en Switch y Switch 2) es monótono y común a todos los
@@ -1649,10 +1696,20 @@ index 443dbfb..cb1d48b 100644
  
  # Libretro cores are named <core>_libretro.so with no "lib" prefix.
 diff --git a/pcsx2-libretro/Main.cpp b/pcsx2-libretro/Main.cpp
-index 22c2878..867e002 100644
+index 22c2878..8526c3c 100644
 --- a/pcsx2-libretro/Main.cpp
 +++ b/pcsx2-libretro/Main.cpp
-@@ -211,7 +211,13 @@ bool LibretroCore::InitializeConfig()
+@@ -17,6 +17,9 @@
+ //      audio batching, libretro input -> Pad, core options -> settings.
+ //  M4: save states over retro_serialize, disk control, memcard-per-content.
+ 
++#ifdef __SWITCH__
++#include "common/Switch2/S2Gpu.h"
++#endif
+ #include <algorithm>
+ #include <atomic>
+ #include <cmath>
+@@ -211,7 +214,13 @@ bool LibretroCore::InitializeConfig()
  		return false;
  	}
  
@@ -1666,6 +1723,44 @@ index 22c2878..867e002 100644
  	EmuFolders::Resources = Path::Combine(EmuFolders::AppRoot, "resources");
  	EmuFolders::DataRoot = EmuFolders::AppRoot;
  	// Normally derived inside SetDataDirectory(), which the libretro path
+@@ -1082,6 +1091,13 @@ static struct retro_core_option_v2_definition kOptionDefinitions[] = {
+ 		"Loads .pnach cheat files from <system>/pcsx2/cheats for the running game.",
+ 		nullptr, "system",
+ 		{{"disabled", nullptr}, {"enabled", nullptr}, {nullptr, nullptr}}, "disabled"},
++#ifdef __SWITCH__
++	{"armsx2_s2_gpu", "Switch 2 GPU compatibility (restart)", "Switch 2 GPU compatibility (restart)",
++		"Safe uses PCSX2's classic Vulkan paths on NVK. Maximum also reads the render target through copies and "
++		"emulates the provoking vertex. Full runs ARMSX2's experimental paths.",
++		nullptr, "video",
++		{{"safe", nullptr}, {"max", nullptr}, {"full", nullptr}, {nullptr, nullptr}}, "safe"},
++#endif
+ 	{"armsx2_multitap", "Multitap (restart)", "Multitap (restart)",
+ 		"Connects a Multitap to a controller port. Ports are ordered 1A, 1B-1D, 2A, 2B-2D.",
+ 		nullptr, "input",
+@@ -1126,6 +1142,9 @@ static struct retro_variable kCoreVariables[] = {
+ 	{"armsx2_bios", "BIOS (restart); auto"},
+ 	{"armsx2_fast_boot", "Fast boot; enabled|disabled"},
+ 	{"armsx2_cheats", "Enable cheats; disabled|enabled"},
++#ifdef __SWITCH__
++	{"armsx2_s2_gpu", "Switch 2 GPU compatibility (restart); safe|max|full"},
++#endif
+ 	{"armsx2_multitap", "Multitap (restart); disabled|port1|port2|both"},
+ 	{nullptr, nullptr},
+ };
+@@ -1217,6 +1236,13 @@ static void ApplyCoreOptions(bool startup)
+ 			// below settles it against what the frontend actually has.
+ 		}
+ 
++#ifdef __SWITCH__
++		var = {"armsx2_s2_gpu", nullptr};
++		if (startup && environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
++			S2Gpu::level = !std::strcmp(var.value, "max") ? S2Gpu::Maximum :
++			               !std::strcmp(var.value, "full") ? S2Gpu::Full : S2Gpu::Safe;
++#endif
++
+ 		var = {"armsx2_upscale", nullptr};
+ 		if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
+ 			s_base_settings->SetFloatValue("EmuCore/GS", "upscale_multiplier",
 diff --git a/pcsx2/CDVD/CDVD.cpp b/pcsx2/CDVD/CDVD.cpp
 index 18d4ba5..227e945 100644
 --- a/pcsx2/CDVD/CDVD.cpp
@@ -1889,6 +1984,99 @@ index b8971df..a385b4c 100644
  #else
  static void* gsGetWritableCodePtr(void* rx_ptr) { return rx_ptr; }
  #endif
+diff --git a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
+index 5b6dfe8..520955b 100644
+--- a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
++++ b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
+@@ -68,6 +68,9 @@ namespace
+ #include "common/Error.h"
+ #include "common/FileSystem.h"
+ #include "common/HostSys.h"
++#ifdef __SWITCH__
++#include "common/Switch2/S2Gpu.h"
++#endif
+ #include "common/ModuleMap.h"
+ #include "common/Path.h"
+ #include "common/ScopedGuard.h"
+@@ -1378,6 +1381,27 @@ void GSDeviceVK::ResolveDeviceIdentity(u32 max_push_descriptors)
+ 		driver_context);
+ 	m_device_rules =
+ 		GpuProfileDetector::ResolveVulkanDeviceRules(m_gpu_profile, driver_context, m_device_properties.deviceName);
++#ifdef __SWITCH__
++	// Switch 2 (NVK sobre Tegra T239): nadie ha medido aquí los caminos experimentales de ARMSX2, así que por
++	// defecto se usan los clásicos de PCSX2. El nivel lo elige el usuario (armsx2_s2_gpu).
++	if (S2Gpu::level != S2Gpu::Full)
++	{
++		g_gs_measurement_overrides.runs_off = true;
++		m_device_rules.avoid_feedback_loop_layout = true;
++		m_device_rules.avoid_push_descriptors = true;
++		m_device_rules.skip_readback_spin = true;
++		m_device_rules.broken_timestamp_queries = true;
++	}
++	if (S2Gpu::level == S2Gpu::Maximum)
++	{
++		m_gpu_profile.driver.workarounds |=
++			(u64{1} << static_cast<u8>(DriverWorkaround::UseRenderTargetCopyForFeedback)) |
++			(u64{1} << static_cast<u8>(DriverWorkaround::PassTextureSizeInUniform));
++		m_device_rules.broken_provoking_vertex = true;
++		g_gs_measurement_overrides.no_dual_source = true;
++	}
++	Console.WriteLn("(S2Gpu) Compatibilidad de GPU: %s", S2Gpu::Name(S2Gpu::level));
++#endif
+ }
+ 
+ bool GSDeviceVK::CreateAllocator()
+@@ -2158,6 +2182,9 @@ void GSDeviceVK::SubmitCommandBuffer(VKSwapChain* present_swap_chain)
+ 	{
+ 		resources.spin_id = -1;
+ 	}
++#ifdef __SWITCH__
++	const u32 s2_render_passes = m_command_buffer_render_passes;
++#endif
+ 	m_command_buffer_render_passes = 0;
+ 
+ 	if (present_swap_chain != VK_NULL_HANDLE && m_spinning_supported)
+@@ -2219,15 +2246,40 @@ void GSDeviceVK::SubmitCommandBuffer(VKSwapChain* present_swap_chain)
+ 	// on the write-combined road -- each of these calls returns on a compare.
+ 	FlushStreamRingWrites();
+ 
++#ifdef __SWITCH__
++	static unsigned s2_submit_index = 0;
++	const unsigned s2_index = s2_submit_index++;
++	const u32 s2_passes = s2_render_passes;
++#endif
+ 	res = vkQueueSubmit(m_graphics_queue, 1, &submit_info, resources.fence);
+ 	if (res != VK_SUCCESS)
+ 	{
+ 		LOG_VULKAN_ERROR(res, "vkQueueSubmit failed: ");
++#ifdef __SWITCH__
++		Console.Error("(S2Gpu) Envío %u del GS rechazado (%d), %u pasadas", s2_index, static_cast<int>(res), s2_passes);
++#endif
+ 		if (res == VK_ERROR_DEVICE_LOST)
+ 			ReportDeviceFault();
+ 		m_last_submit_failed = true;
+ 		return;
+ 	}
++#ifdef __SWITCH__
++	// Los primeros envíos se esperan uno a uno: si la GPU se cae, el registro dice cuál fue y qué llevaba.
++	if (s2_index < S2Gpu::kCheckedSubmits)
++	{
++		const VkResult wr = vkWaitForFences(m_device, 1, &resources.fence, VK_TRUE, 2000000000ull);
++		if (wr != VK_SUCCESS)
++		{
++			Console.Error("(S2Gpu) La GPU falló en el envío %u del GS (%d): %u pasadas, %s, nivel %s",
++				s2_index, static_cast<int>(wr), s2_passes, resources.init_buffer_used ? "con subidas" : "sin subidas",
++				S2Gpu::Name(S2Gpu::level));
++			if (wr == VK_ERROR_DEVICE_LOST)
++				ReportDeviceFault();
++		}
++		else if (s2_index < 4 || s2_index == S2Gpu::kCheckedSubmits - 1)
++			Console.WriteLn("(S2Gpu) Envío %u del GS correcto (%u pasadas)", s2_index, s2_passes);
++	}
++#endif
+ 
+ 	if (spin_cycles != 0)
+ 		SubmitSpinCommand(m_current_frame, spin_cycles);
 diff --git a/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp b/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp
 index 417fe95..2dc1407 100644
 --- a/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp
@@ -2126,6 +2314,37 @@ index 242fb0c..6699102 100644
  
  	// Overall size.
  	static constexpr u32 CodeSize = SWrecOffset + SWrecSize; // 305 mb
+diff --git a/pcsx2/SIO/Memcard/MemoryCardFile.cpp b/pcsx2/SIO/Memcard/MemoryCardFile.cpp
+index d32f137..1db1514 100644
+--- a/pcsx2/SIO/Memcard/MemoryCardFile.cpp
++++ b/pcsx2/SIO/Memcard/MemoryCardFile.cpp
+@@ -16,6 +16,7 @@
+ #include "common/StringUtil.h"
+ 
+ #include <array>
++#include <vector>
+ #include <chrono>
+ #include <cstring>
+ 
+@@ -428,12 +429,13 @@ bool FileMemoryCard::Create(const char* mcdFile, uint sizeInMB)
+ 	if (!fp)
+ 		return false;
+ 
+-	u8 buf[MC2_ERASE_SIZE];
+-	std::memset(buf, 0xff, sizeof(buf));
+-
+-	for (uint i = 0; i < (MC2_MBSIZE * sizeInMB) / sizeof(buf); i++)
++	// Un megabyte de tarjeta (128 bloques de borrado) por escritura: en una microSD las escrituras de 8 KB
++	// convertían crear una tarjeta de 8 MB en varios segundos.
++	static_assert(MC2_MBSIZE % MC2_ERASE_SIZE == 0);
++	std::vector<u8> buf(MC2_MBSIZE, 0xff);
++	for (uint i = 0; i < sizeInMB; i++)
+ 	{
+-		if (std::fwrite(buf, sizeof(buf), 1, fp.get()) != 1)
++		if (std::fwrite(buf.data(), buf.size(), 1, fp.get()) != 1)
+ 			return false;
+ 	}
+ 	return true;
 diff --git a/pcsx2/SIO/Pad/Pad.cpp b/pcsx2/SIO/Pad/Pad.cpp
 index dc6eaa1..95ee1eb 100644
 --- a/pcsx2/SIO/Pad/Pad.cpp
