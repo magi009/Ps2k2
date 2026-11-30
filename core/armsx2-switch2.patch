@@ -443,7 +443,7 @@ index 8bb2e79..3b377cb 100644
  {
 diff --git a/common/Switch2/S2HostSys.cpp b/common/Switch2/S2HostSys.cpp
 new file mode 100644
-index 0000000..8d612c8
+index 0000000..73cb621
 --- /dev/null
 +++ b/common/Switch2/S2HostSys.cpp
 @@ -0,0 +1,196 @@
@@ -475,7 +475,7 @@ index 0000000..8d612c8
 +#include <mutex>
 +#include <vector>
 +
-+#include <switch.h>
++#include "common/Switch2/S2Nx.h"
 +
 +namespace
 +{
@@ -645,7 +645,7 @@ index 0000000..8d612c8
 +}
 diff --git a/common/Switch2/S2Jit.cpp b/common/Switch2/S2Jit.cpp
 new file mode 100644
-index 0000000..cb8d384
+index 0000000..079b2a4
 --- /dev/null
 +++ b/common/Switch2/S2Jit.cpp
 @@ -0,0 +1,148 @@
@@ -658,7 +658,7 @@ index 0000000..cb8d384
 +#include <atomic>
 +#include <mutex>
 +
-+#include <switch.h>
++#include "common/Switch2/S2Nx.h"
 +#include <kaihen.h>
 +
 +namespace S2Jit
@@ -865,7 +865,7 @@ index 0000000..2be9377
 +} // namespace S2Jit
 diff --git a/common/Switch2/S2Misc.cpp b/common/Switch2/S2Misc.cpp
 new file mode 100644
-index 0000000..311f2c7
+index 0000000..968aacc
 --- /dev/null
 +++ b/common/Switch2/S2Misc.cpp
 @@ -0,0 +1,185 @@
@@ -884,7 +884,7 @@ index 0000000..311f2c7
 +#include <functional>
 +#include <string>
 +
-+#include <switch.h>
++#include "common/Switch2/S2Nx.h"
 +
 +u64 GetPhysicalMemory()
 +{
@@ -1054,9 +1054,28 @@ index 0000000..311f2c7
 +{
 +	return 0;
 +}
+diff --git a/common/Switch2/S2Nx.h b/common/Switch2/S2Nx.h
+new file mode 100644
+index 0000000..9c267b4
+--- /dev/null
++++ b/common/Switch2/S2Nx.h
+@@ -0,0 +1,13 @@
++// SPDX-FileCopyrightText: 2026 Ps2k2
++// SPDX-License-Identifier: GPL-3.0+
++//
++// Ps2k2: <switch.h> de libounce junto a los tipos de PCSX2. Los dos definen u128/s128 (libnx como
++// __int128, PCSX2 como unión): los de libnx se renombran aquí. Incluir solo desde ficheros .cpp.
++
++#pragma once
++
++#define u128 nx_u128
++#define s128 nx_s128
++#include <switch.h>
++#undef u128
++#undef s128
 diff --git a/common/Switch2/S2Threads.cpp b/common/Switch2/S2Threads.cpp
 new file mode 100644
-index 0000000..ab1cc39
+index 0000000..0afb41e
 --- /dev/null
 +++ b/common/Switch2/S2Threads.cpp
 @@ -0,0 +1,443 @@
@@ -1081,7 +1100,7 @@ index 0000000..ab1cc39
 +#include <pthread.h>
 +#include <unordered_map>
 +
-+#include <switch.h>
++#include "common/Switch2/S2Nx.h"
 +
 +namespace
 +{

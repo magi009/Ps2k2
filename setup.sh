@@ -102,7 +102,7 @@ cmake -S "$A" -B "$B" -G Ninja \
   -DENABLE_TESTS=OFF -DENABLE_RECOMPILER_TEST_HOOKS=OFF -DENABLE_SETCAP=OFF -DUSE_BACKTRACE=OFF \
   -DX11_API=OFF -DWAYLAND_API=OFF -DUSE_OPENGL=OFF -DUSE_VULKAN=ON -DDISABLE_ADVANCE_SIMD=TRUE \
   -DENABLE_GS_DEBUG_LABELS=OFF -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DBUNDLE_EMOJI_FONT=OFF \
-  -DENABLE_MOBILE_GAMEDB_OVERLAY=OFF -Wno-dev
+  -DENABLE_MOBILE_GAMEDB_OVERLAY=OFF -DCMAKE_OPTIMIZE_DEPENDENCIES=ON -Wno-dev
 ninja -C "$B" -j"$JOBS" -k 0 pcsx2-libretro 2>&1 | tee third_party/core-build.log | grep -E '^\[|error|Error|FAILED' | grep -v '^\[[0-9]*/[0-9]*\] Building' || true
 CORE_O=$(find "$B" -name 'armsx2_libretro_switch2.o' | head -1)
 [ -n "$CORE_O" ] || { echo "El núcleo no compiló: mira third_party/core-build.log"; grep -E 'error|FAILED' third_party/core-build.log | head -100; exit 1; }
