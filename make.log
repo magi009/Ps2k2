@@ -1,0 +1,30 @@
+audio.cpp
+config.cpp
+core_host.cpp
+covers.cpp
+imgui_gl3_backend.cpp
+imgui_vk_backend.cpp
+input.cpp
+log.cpp
+main.cpp
+menu.cpp
+net.cpp
+paths.cpp
+perf.cpp
+romarchive.cpp
+thread_wrap.cpp
+video.cpp
+/__w/Ps2k2/Ps2k2/source/romarchive.cpp:20:20: warning: 'std::string romarc::lower(std::string)' defined but not used [-Wunused-function]
+   20 | static std::string lower(std::string s) {
+      |                    ^~~~~
+vk_post.cpp
+vk_presenter.cpp
+imgui.cpp
+imgui_demo.cpp
+imgui_draw.cpp
+imgui_tables.cpp
+imgui_widgets.cpp
+built ... ps2k2.nacp
+linking ps2k2.elf
+built ... ps2k2.nro
+Copia el contenido de dist/ a la raíz de tu microSD

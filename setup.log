@@ -1,0 +1,596 @@
+SWITCH2_CPU = -mcpu=cortex-a78c+crypto
+libkaihen: /opt/devkitpro/portlibs/switch2/lib/kaihen-jit.o / /opt/devkitpro/portlibs/switch2/include/kaihen.h
+PS2K2_EXTRA_INC=/opt/devkitpro/libounce/include;/__w/Ps2k2/Ps2k2/third_party/kaihen/include;/__w/Ps2k2/Ps2k2/compat
+Restaurando ARMSX2 limpio antes de parchear
+ARMSX2 c727c2d13c973a8144cf5abfb553b060d0c90d01 parcheado para Switch 2
+Dependencias listas en /opt/ps2k2-deps:
+cmake
+libfreetype.a
+libjpeg.a
+liblz4.a
+libplutosvg.a
+libplutovg.a
+libpng
+libpng16.a
+libpng.a
+libshaderc_combined.a
+libsharpyuv.a
+libwebp.a
+libwebpdecoder.a
+libwebpdemux.a
+libwebpmux.a
+libz.a
+libzstd.a
+pkgconfig
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- CMake Version: 3.31.6
+-- CMake System Name: Switch2
+-- Building for Nintendo Switch 2 (Horizon).
+-- Building with GNU GCC.
+-- Building for ARM64.
+CMake Warning at cmake/BuildParameters.cmake:453 (message):
+  The POSITION_INDEPENDENT_CODE option is enabled but is not supported at
+  link time:
+
+  PIE (C): Change Dir:
+  '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-WTzOVh'
+
+
+
+
+  Run Build Command(s): /usr/bin/ninja -v cmTC_65f48
+
+  [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc
+  -DCMAKE_C_LINK_PIE_SUPPORTED -mcpu=cortex-a78c+crypto -mtp=soft -fPIC
+  -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections
+  -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections
+  -fdata-sections -D__SWITCH__ -D__SWITCH2__
+  -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem
+  /opt/devkitpro/libounce/include -isystem
+  /opt/devkitpro/portlibs/switch2/include -isystem
+  /opt/devkitpro/libounce/include -isystem
+  /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem
+  /__w/Ps2k2/Ps2k2/compat -o CMakeFiles/cmTC_65f48.dir/src.c.o -c
+  /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-WTzOVh/src.c
+
+
+  [2/2] : && /usr/bin/cmake -E rm -f libcmTC_65f48.a &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_65f48.a
+  -fPIE -pie CMakeFiles/cmTC_65f48.dir/src.c.o &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_65f48.a &&
+  :
+
+  FAILED: libcmTC_65f48.a
+
+  : && /usr/bin/cmake -E rm -f libcmTC_65f48.a &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_65f48.a
+  -fPIE -pie CMakeFiles/cmTC_65f48.dir/src.c.o &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_65f48.a &&
+  :
+
+
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar:
+  invalid option -- 'I'
+
+  Usage:
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar
+  [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>]
+  [member-name] [count] archive-file file...
+
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar -M [<mri-script]
+   commands:
+    d            - delete file(s) from the archive
+    m[ab]        - move file(s) in the archive
+    p            - print file(s) found in the archive
+    q[f]         - quick append file(s) to the archive
+    r[ab][f][u]  - replace existing or insert new file(s) into the archive
+    s            - act as ranlib
+    t[O][v]      - display contents of the archive
+    x[o]         - extract file(s) from the archive
+   command specific modifiers:
+    [a]          - put file(s) after [member-name]
+    [b]          - put file(s) before [member-name] (same as [i])
+    [D]          - use zero for timestamps and uids/gids
+    [U]          - use actual timestamps and uids/gids (default)
+    [N]          - use instance [count] of name
+    [f]          - truncate inserted file names
+    [P]          - use full path names when matching
+    [o]          - preserve original dates
+    [O]          - display offsets of files in the archive
+    [u]          - only replace files that are newer than current archive contents
+   generic modifiers:
+    [c]          - do not warn if the library had to be created
+    [s]          - create an archive index (cf. ranlib)
+    [l <text> ]  - specify the dependencies of this library
+    [S]          - do not build a symbol table
+    [T]          - deprecated, use --thin instead
+    [v]          - be verbose
+    [V]          - display the version number
+    @<file>      - read options from <file>
+    --target=BFDNAME - specify the target object format as BFDNAME
+    --output=DIRNAME - specify the output directory for extraction operations
+    --record-libdeps=<text> - specify the dependencies of this library
+    --thin       - make a thin archive
+   optional:
+    --plugin <p> - load the specified plugin
+   emulation options: 
+    No emulation specific options
+
+  
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar:
+  supported targets: elf64-littleaarch64 elf64-bigaarch64 elf32-littleaarch64
+  elf32-bigaarch64 elf32-littlearm elf32-bigarm pei-aarch64-little
+  pe-aarch64-little elf64-little elf64-big elf32-little elf32-big srec
+  symbolsrec verilog tekhex binary ihex plugin
+
+  ninja: build stopped: subcommand failed.
+
+
+
+
+
+  NO_PIE (C): Change Dir:
+  '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-3eOSsi'
+
+
+
+
+  Run Build Command(s): /usr/bin/ninja -v cmTC_b6394
+
+  [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc
+  -DCMAKE_C_LINK_NO_PIE_SUPPORTED -mcpu=cortex-a78c+crypto -mtp=soft -fPIC
+  -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections
+  -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections
+  -fdata-sections -D__SWITCH__ -D__SWITCH2__
+  -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem
+  /opt/devkitpro/libounce/include -isystem
+  /opt/devkitpro/portlibs/switch2/include -isystem
+  /opt/devkitpro/libounce/include -isystem
+  /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem
+  /__w/Ps2k2/Ps2k2/compat -o CMakeFiles/cmTC_b6394.dir/src.c.o -c
+  /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-3eOSsi/src.c
+
+
+  [2/2] : && /usr/bin/cmake -E rm -f libcmTC_b6394.a &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_b6394.a
+  -no-pie CMakeFiles/cmTC_b6394.dir/src.c.o &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_b6394.a &&
+  :
+
+  FAILED: libcmTC_b6394.a
+
+  : && /usr/bin/cmake -E rm -f libcmTC_b6394.a &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_b6394.a
+  -no-pie CMakeFiles/cmTC_b6394.dir/src.c.o &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_b6394.a &&
+  :
+
+
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar:
+  invalid option -- 'n'
+
+  Usage:
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar
+  [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>]
+  [member-name] [count] archive-file file...
+
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar -M [<mri-script]
+   commands:
+    d            - delete file(s) from the archive
+    m[ab]        - move file(s) in the archive
+    p            - print file(s) found in the archive
+    q[f]         - quick append file(s) to the archive
+    r[ab][f][u]  - replace existing or insert new file(s) into the archive
+    s            - act as ranlib
+    t[O][v]      - display contents of the archive
+    x[o]         - extract file(s) from the archive
+   command specific modifiers:
+    [a]          - put file(s) after [member-name]
+    [b]          - put file(s) before [member-name] (same as [i])
+    [D]          - use zero for timestamps and uids/gids
+    [U]          - use actual timestamps and uids/gids (default)
+    [N]          - use instance [count] of name
+    [f]          - truncate inserted file names
+    [P]          - use full path names when matching
+    [o]          - preserve original dates
+    [O]          - display offsets of files in the archive
+    [u]          - only replace files that are newer than current archive contents
+   generic modifiers:
+    [c]          - do not warn if the library had to be created
+    [s]          - create an archive index (cf. ranlib)
+    [l <text> ]  - specify the dependencies of this library
+    [S]          - do not build a symbol table
+    [T]          - deprecated, use --thin instead
+    [v]          - be verbose
+    [V]          - display the version number
+    @<file>      - read options from <file>
+    --target=BFDNAME - specify the target object format as BFDNAME
+    --output=DIRNAME - specify the output directory for extraction operations
+    --record-libdeps=<text> - specify the dependencies of this library
+    --thin       - make a thin archive
+   optional:
+    --plugin <p> - load the specified plugin
+   emulation options: 
+    No emulation specific options
+
+  
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar:
+  supported targets: elf64-littleaarch64 elf64-bigaarch64 elf32-littleaarch64
+  elf32-bigaarch64 elf32-littlearm elf32-bigarm pei-aarch64-little
+  pe-aarch64-little elf64-little elf64-big elf32-little elf32-big srec
+  symbolsrec verilog tekhex binary ihex plugin
+
+  ninja: build stopped: subcommand failed.
+
+
+
+
+
+  PIE (CXX): Change Dir:
+  '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-CVQTXi'
+
+
+
+
+  Run Build Command(s): /usr/bin/ninja -v cmTC_02da9
+
+  [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++
+  -DCMAKE_CXX_LINK_PIE_SUPPORTED -mcpu=cortex-a78c+crypto -mtp=soft -fPIC
+  -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections
+  -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections
+  -fdata-sections -D__SWITCH__ -D__SWITCH2__
+  -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem
+  /opt/devkitpro/libounce/include -isystem
+  /opt/devkitpro/portlibs/switch2/include -isystem
+  /opt/devkitpro/libounce/include -isystem
+  /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem
+  /__w/Ps2k2/Ps2k2/compat -std=gnu++20 -o CMakeFiles/cmTC_02da9.dir/src.cxx.o
+  -c
+  /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-CVQTXi/src.cxx
+
+
+  [2/2] : && /usr/bin/cmake -E rm -f libcmTC_02da9.a &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_02da9.a
+  -fPIE -pie CMakeFiles/cmTC_02da9.dir/src.cxx.o &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_02da9.a &&
+  :
+
+  FAILED: libcmTC_02da9.a
+
+  : && /usr/bin/cmake -E rm -f libcmTC_02da9.a &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_02da9.a
+  -fPIE -pie CMakeFiles/cmTC_02da9.dir/src.cxx.o &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_02da9.a &&
+  :
+
+
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar:
+  invalid option -- 'I'
+
+  Usage:
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar
+  [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>]
+  [member-name] [count] archive-file file...
+
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar -M [<mri-script]
+   commands:
+    d            - delete file(s) from the archive
+    m[ab]        - move file(s) in the archive
+    p            - print file(s) found in the archive
+    q[f]         - quick append file(s) to the archive
+    r[ab][f][u]  - replace existing or insert new file(s) into the archive
+    s            - act as ranlib
+    t[O][v]      - display contents of the archive
+    x[o]         - extract file(s) from the archive
+   command specific modifiers:
+    [a]          - put file(s) after [member-name]
+    [b]          - put file(s) before [member-name] (same as [i])
+    [D]          - use zero for timestamps and uids/gids
+    [U]          - use actual timestamps and uids/gids (default)
+    [N]          - use instance [count] of name
+    [f]          - truncate inserted file names
+    [P]          - use full path names when matching
+    [o]          - preserve original dates
+    [O]          - display offsets of files in the archive
+    [u]          - only replace files that are newer than current archive contents
+   generic modifiers:
+    [c]          - do not warn if the library had to be created
+    [s]          - create an archive index (cf. ranlib)
+    [l <text> ]  - specify the dependencies of this library
+    [S]          - do not build a symbol table
+    [T]          - deprecated, use --thin instead
+    [v]          - be verbose
+    [V]          - display the version number
+    @<file>      - read options from <file>
+    --target=BFDNAME - specify the target object format as BFDNAME
+    --output=DIRNAME - specify the output directory for extraction operations
+    --record-libdeps=<text> - specify the dependencies of this library
+    --thin       - make a thin archive
+   optional:
+    --plugin <p> - load the specified plugin
+   emulation options: 
+    No emulation specific options
+
+  
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar:
+  supported targets: elf64-littleaarch64 elf64-bigaarch64 elf32-littleaarch64
+  elf32-bigaarch64 elf32-littlearm elf32-bigarm pei-aarch64-little
+  pe-aarch64-little elf64-little elf64-big elf32-little elf32-big srec
+  symbolsrec verilog tekhex binary ihex plugin
+
+  ninja: build stopped: subcommand failed.
+
+
+
+
+
+  NO_PIE (CXX): Change Dir:
+  '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-th9n3w'
+
+
+
+
+  Run Build Command(s): /usr/bin/ninja -v cmTC_ca2a2
+
+  [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++
+  -DCMAKE_CXX_LINK_NO_PIE_SUPPORTED -mcpu=cortex-a78c+crypto -mtp=soft -fPIC
+  -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections
+  -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections
+  -fdata-sections -D__SWITCH__ -D__SWITCH2__
+  -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem
+  /opt/devkitpro/libounce/include -isystem
+  /opt/devkitpro/portlibs/switch2/include -isystem
+  /opt/devkitpro/libounce/include -isystem
+  /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem
+  /__w/Ps2k2/Ps2k2/compat -std=gnu++20 -o CMakeFiles/cmTC_ca2a2.dir/src.cxx.o
+  -c
+  /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-th9n3w/src.cxx
+
+
+  [2/2] : && /usr/bin/cmake -E rm -f libcmTC_ca2a2.a &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_ca2a2.a
+  -no-pie CMakeFiles/cmTC_ca2a2.dir/src.cxx.o &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_ca2a2.a &&
+  :
+
+  FAILED: libcmTC_ca2a2.a
+
+  : && /usr/bin/cmake -E rm -f libcmTC_ca2a2.a &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_ca2a2.a
+  -no-pie CMakeFiles/cmTC_ca2a2.dir/src.cxx.o &&
+  /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_ca2a2.a &&
+  :
+
+
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar:
+  invalid option -- 'n'
+
+  Usage:
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar
+  [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>]
+  [member-name] [count] archive-file file...
+
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar -M [<mri-script]
+   commands:
+    d            - delete file(s) from the archive
+    m[ab]        - move file(s) in the archive
+    p            - print file(s) found in the archive
+    q[f]         - quick append file(s) to the archive
+    r[ab][f][u]  - replace existing or insert new file(s) into the archive
+    s            - act as ranlib
+    t[O][v]      - display contents of the archive
+    x[o]         - extract file(s) from the archive
+   command specific modifiers:
+    [a]          - put file(s) after [member-name]
+    [b]          - put file(s) before [member-name] (same as [i])
+    [D]          - use zero for timestamps and uids/gids
+    [U]          - use actual timestamps and uids/gids (default)
+    [N]          - use instance [count] of name
+    [f]          - truncate inserted file names
+    [P]          - use full path names when matching
+    [o]          - preserve original dates
+    [O]          - display offsets of files in the archive
+    [u]          - only replace files that are newer than current archive contents
+   generic modifiers:
+    [c]          - do not warn if the library had to be created
+    [s]          - create an archive index (cf. ranlib)
+    [l <text> ]  - specify the dependencies of this library
+    [S]          - do not build a symbol table
+    [T]          - deprecated, use --thin instead
+    [v]          - be verbose
+    [V]          - display the version number
+    @<file>      - read options from <file>
+    --target=BFDNAME - specify the target object format as BFDNAME
+    --output=DIRNAME - specify the output directory for extraction operations
+    --record-libdeps=<text> - specify the dependencies of this library
+    --thin       - make a thin archive
+   optional:
+    --plugin <p> - load the specified plugin
+   emulation options: 
+    No emulation specific options
+
+  
+  /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar:
+  supported targets: elf64-littleaarch64 elf64-bigaarch64 elf32-littleaarch64
+  elf32-bigaarch64 elf32-littlearm elf32-bigarm pei-aarch64-little
+  pe-aarch64-little elf64-little elf64-big elf32-little elf32-big srec
+  symbolsrec verilog tekhex binary ihex plugin
+
+  ninja: build stopped: subcommand failed.
+
+
+
+
+
+Call Stack (most recent call first):
+  CMakeLists.txt:38 (include)
+
+
+-- Found Git: /usr/bin/git (found version "2.39.5")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found ZLIB: /opt/ps2k2-deps/lib/libz.a (found version "1.3.1")
+-- Found PNG: /opt/ps2k2-deps/lib/libpng.a (found suitable version "1.6.51", minimum required is "1.6.40")
+-- Found JPEG: /opt/ps2k2-deps/lib/libjpeg.a (found version "62")
+-- Found Zstd: /opt/ps2k2-deps/lib/libzstd.a (Required is at least version "1.5.5")
+-- Found LZ4: /opt/ps2k2-deps/lib/liblz4.a
+-- Found the following WebP libraries:
+--  WebP (required): /opt/ps2k2-deps/lib/libwebp.a
+-- Found WebP: /opt/ps2k2-deps/include
+-- Found Freetype: /opt/ps2k2-deps/lib/libfreetype.a (found suitable version "2.14.1", minimum required is "2.10")
+-- Found Freetype: /opt/ps2k2-deps/lib/libfreetype.a (found version "2.14.1")
+-- Found Shaderc: /opt/ps2k2-deps/lib/libshaderc_combined.a
+-- Could NOT find Vtune (missing: VTUNE_LIBRARIES VTUNE_INCLUDE_DIRS) 
+-- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+-- Looking for fts_open
+-- Looking for fts_open - found
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Check size of off_t
+-- Check size of off_t - done
+-- Check size of size_t
+-- Check size of size_t - done
+-- Performing Test HAVE_NULLABLE
+-- Performing Test HAVE_NULLABLE - Failed
+-- {fmt} version: 12.2.0
+-- Build type: Release
+-- Fetching patches.zip from https://github.com/isztldav/pcsx2_patches/releases/latest/download/patches.zip
+-- [download 2% complete]
+-- [download 3% complete]
+-- [download 4% complete]
+-- [download 7% complete]
+-- [download 9% complete]
+-- [download 10% complete]
+-- [download 23% complete]
+-- [download 28% complete]
+-- [download 31% complete]
+-- [download 33% complete]
+-- [download 37% complete]
+-- [download 38% complete]
+-- [download 42% complete]
+-- [download 48% complete]
+-- [download 54% complete]
+-- [download 56% complete]
+-- [download 58% complete]
+-- [download 64% complete]
+-- [download 69% complete]
+-- [download 70% complete]
+-- [download 72% complete]
+-- [download 75% complete]
+-- [download 78% complete]
+-- [download 79% complete]
+-- [download 81% complete]
+-- [download 82% complete]
+-- [download 83% complete]
+-- [download 85% complete]
+-- [download 88% complete]
+-- [download 92% complete]
+-- [download 94% complete]
+-- [download 99% complete]
+-- [download 100% complete]
+Using precompiled headers.
+CMake Warning at CMakeLists.txt:131 (message):
+  
+
+  *************** UNSUPPORTED CONFIGURATION ***************
+
+  You are not compiling PCSX2 with a supported compiler.
+
+  It may not even build successfully.
+
+  PCSX2 only supports the Clang and MSVC compilers.
+
+  No support will be provided, continue at your own risk.
+
+  *********************************************************
+
+
+-- ARM64 build: EE, IOP, and VU0/VU1 recompilers are all available.
+-- Configuring done (1.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /__w/Ps2k2/Ps2k2/third_party/armsx2-build
+[0/2] Re-checking globbed directories...
+[37/767] Linking CXX static library 3rdparty/rapidyaml/libpcsx2-rapidyaml.a
+[75/767] Linking C static library 3rdparty/lzma/libpcsx2-lzma.a
+[76/767] Linking C static library 3rdparty/libchdr/liblibchdr.a
+[90/767] Linking C static library 3rdparty/simpleini/libsimpleini.a
+[92/767] Linking CXX static library 3rdparty/soundtouch/libpcsx2-soundtouch.a
+[105/767] Generating zip_err_str.c
+[106/767] Linking CXX static library 3rdparty/imgui/libimgui.a
+[107/767] Linking C static library 3rdparty/cpuinfo/libcpuinfo.a
+[245/767] Linking C static library 3rdparty/libzip/libzip.a
+[251/767] Linking C static library 3rdparty/rcheevos/librcheevos.a
+[257/767] Linking CXX static library 3rdparty/discord-rpc/libdiscord-rpc.a
+[265/767] Linking CXX static library 3rdparty/freesurround/libfreesurround.a
+[273/767] Linking C static library 3rdparty/demangler/libdemanglegnu.a
+[292/767] Linking CXX static library 3rdparty/ccc/libccc.a
+[309/767] Linking CXX static library 3rdparty/fmt/libfmt.a
+In file included from ../armsx2/common/Error.h:6,
+                 from ../armsx2/common/Error.cpp:4:
+[321/767] Linking CXX static library 3rdparty/vixl/libvixl.a
+In file included from ../armsx2/common/Error.h:6,
+In file included from ../armsx2/common/Error.h:6,
+[341/767] Hashing the TFX pipeline key layout
+[342/767] Hashing the GS sources for the shader cache identity
+[343/767] Linking CXX static library common/libcommon.a
+[344/767] Embedding the resources
+In file included from ../armsx2/pcsx2/arm64/RecErrorReport-arm64.h:15,
+In file included from ../armsx2/pcsx2/arm64/RecErrorReport-arm64.h:15,
+                 from ../armsx2/pcsx2/arm64/RecErrorReport-arm64.cpp:4:
+In file included from ../armsx2/common/Error.h:6,
+In file included from ../armsx2/common/Error.h:6,
+In file included from ../armsx2/common/Error.h:6,
+In file included from ../armsx2/common/Error.h:6,
+In file included from ../armsx2/common/Error.h:6,
+In file included from ../armsx2/common/Error.h:6,
+[767/767] Linking CXX executable bin/armsx2_libretro_switch2.o
+núcleo: 25 retro_*, 1274 globales en total, 6889 débiles renombrados
+símbolos que el núcleo pide al frontend/sistema:
+__aarch64_read_tp abort accept acos acosf aligned_alloc asin atan atan2 atan2f atexit atof atoi bind bsearch calloc chdir __clear_cache clock_gettime close closedir condvarWaitTimeout connect cos cosf _ctype_ __cxa_begin_catch __cxa_end_catch __cxa_guard_acquire __cxa_guard_release __cxa_pure_virtual __cxa_rethrow __cxa_thread_atexit __dynamic_cast __eqtf2 __errno exit exp exp2 exp2f expf fchmod fclose fcntl fdopen feof ferror fflush fgetc fgets fileno flockfile fmod fmodf fopen fprintf fputc fputs fread free freeaddrinfo frexp fseek fseeko fstat fsync ftell ftello ftruncate funlockfile fwrite getaddrinfo getc getcwd getenv getpid __getreent getsockopt gmtime gmtime_r __gttf2 __gxx_personality_v0 heapGetFreeSize hypot hypotf inet_ntop inet_pton ioctl isalnum isalpha isatty isspace isxdigit jitClose jitCreate jitTransitionToExecutable kaihenJitPublishRanges kill ldexp ldexpf listen localtime localtime_r log log10 log2 log2f logf longjmp lround lroundf lseek lstat malloc memchr memcmp memcpy memmove memset mkdir mkstemp mktime modf mtx_destroy mtx_init mtx_lock mtx_unlock mutexLock mutexUnlock nanosleep __netf2 nextafterf __once_proxy open opendir posix_memalign pow powf printf ps2k2_vk_get_instance_proc_addr pthread_attr_destroy pthread_attr_init pthread_attr_setdetachstate pthread_attr_setstacksize pthread_cond_broadcast pthread_cond_destroy pthread_cond_init pthread_cond_signal pthread_cond_timedwait pthread_cond_wait pthread_create pthread_detach pthread_join pthread_mutex_destroy pthread_mutex_init pthread_mutex_lock pthread_mutex_trylock pthread_mutex_unlock pthread_once pthread_rwlock_rdlock pthread_rwlock_unlock pthread_rwlock_wrlock pthread_self putchar putc_unlocked puts qsort rand read readdir readlink realloc recv recvfrom recvmsg remove rename rewind rmdir sched_yield select send sendto setjmp setsockopt setsysExit setsysGetFirmwareVersion setsysInitialize setvbuf shutdown sin sinf snprintf socket sprintf sqrt sqrtf srand sscanf stat stpcpy strcasecmp strcat strchr strcmp strcpy strcspn strdup strerror strftime strlen strncasecmp strncat strncmp strncpy strnlen strpbrk strrchr strspn strstr strtod strtol strtoll strtoul strtoull svcGetCurrentProcessorNumber svcGetInfo svcGetThreadCoreMask svcSetThreadCoreMask svcSignalProcessWideKey svcSleepThread symlink system tan tanf threadGetCurHandle time tolower toupper __trunctfdf2 __udivti3 ungetc unlink __unordtf2 _Unwind_Resume vfprintf vsnprintf write ZSTD_trace_compress_begin ZSTD_trace_compress_end ZSTD_trace_decompress_begin ZSTD_trace_decompress_end 
+Cloning into 'third_party/imgui'...
+Note: switching to 'f401021d5a5d56fe2304056c391e78f81c8d4b8f'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Cloning into 'third_party/stb'...
+shaders/fullscreen.vert
+shaders/present.frag
+shaders/taa.frag
+shaders/blend.frag
+shaders/pixelscale.frag
+shaders/scalefx0.frag
+shaders/scalefx1.frag
+shaders/scalefx2.frag
+shaders/scalefx3.frag
+shaders/scalefx4.frag
+libarchive: -larchive -lbz2 -lexpat -llz4 -llzma -lzstd
+Listo. Ahora ejecuta: make dist

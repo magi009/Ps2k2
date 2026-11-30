@@ -1,0 +1,909 @@
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineSystem.cmake:200 (message)"
+      - "CMakeLists.txt:14 (project)"
+    message: |
+      The target system is: Switch2 - 1 - aarch64
+      The host system is: Linux - 7.0.0-1018-aws - x86_64
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCCompiler.cmake:123 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:14 (project)"
+    message: |
+      Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+      Compiler: /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc 
+      Build flags: -mcpu=cortex-a78c+crypto;-mtp=soft;-fPIC;-ftls-model=local-exec;-O2;-ffunction-sections;-fdata-sections
+      Id flags:  
+      
+      The output was:
+      0
+      
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "a.out"
+      
+      The C compiler identification is GNU, found in:
+        /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/3.31.6/CompilerIdC/a.out
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:14 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: /opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ 
+      Build flags: -mcpu=cortex-a78c+crypto;-mtp=soft;-fPIC;-ftls-model=local-exec;-O2;-ffunction-sections;-fdata-sections
+      Id flags:  
+      
+      The output was:
+      0
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
+      
+      The CXX compiler identification is GNU, found in:
+        /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/3.31.6/CompilerIdCXX/a.out
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:14 (project)"
+    checks:
+      - "Detecting C compiler ABI info"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-uph3SE"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-uph3SE"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/cmake;/__w/Ps2k2/Ps2k2/cmake"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "CMAKE_C_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-uph3SE'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_cb6f8
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc   -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat    -v -o CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.31/Modules/CMakeCCompilerABI.c
+        Using built-in specs.
+        COLLECT_GCC=/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc
+        Target: aarch64-none-elf
+        Configured with: /home/davem/projects/devkitpro/tool-packages/devkita64/gcc/src/gcc-15.2.0/configure --target=aarch64-none-elf --build=x86_64-linux-gnu --host=x86_64-linux-gnu --prefix=/opt/devkitpro/devkitA64 --enable-languages=c,c++,objc,lto --with-gnu-as --with-gnu-ld --with-gcc --with-march=armv8 --enable-cxx-flags=-ffunction-sections --disable-libstdcxx-verbose --enable-poison-system-directories --enable-multilib --enable-threads --disable-win32-registry --disable-nls --disable-debug --disable-libmudflap --disable-libssp --disable-libgomp --disable-libstdcxx-pch --enable-libstdcxx-time --enable-libstdcxx-filesystem-ts --with-newlib=yes --with-native-system-header-dir=/include --with-sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf --enable-lto --disable-tm-clone-registry --disable-__cxa_atexit --with-bugurl=https://devkitpro.org --with-pkgversion=devkitA64 --with-gmp=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-mpfr=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-mpc=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-isl=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-zstd=/opt/devkitpro/crosstools/x86_64-linux-gnu
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 15.2.0 (devkitA64) 
+        COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_cb6f8.dir/'
+         /opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/cc1 -quiet -v -imultilib pic -D __SWITCH__ -D __SWITCH2__ -D IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat /usr/share/cmake-3.31/Modules/CMakeCCompilerABI.c -mno-fix-cortex-a53-835769 -mno-fix-cortex-a53-843419 -quiet -dumpdir CMakeFiles/cmTC_cb6f8.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mtp=soft -mcpu=cortex-a78c+crypto -mtp=soft -mlittle-endian -mabi=lp64 -O2 -version -ftls-model=local-exec -fPIE -ffunction-sections -fdata-sections -o /tmp/cciGZP56.s
+        GNU C23 (devkitA64) version 15.2.0 (aarch64-none-elf)
+        	compiled by GNU C version 12.2.0, GMP version 6.2.1, MPFR version 4.1.0, MPC version 1.2.1, isl version isl-0.26-GMP
+        
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        ignoring duplicate directory "/opt/devkitpro/libounce/include"
+        ignoring nonexistent directory "/opt/devkitpro/devkitA64/aarch64-none-elf/usr/local/include"
+        ignoring duplicate directory "/opt/devkitpro/devkitA64/aarch64-none-elf/include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /opt/devkitpro/libounce/include
+         /opt/devkitpro/portlibs/switch2/include
+         /__w/Ps2k2/Ps2k2/third_party/kaihen/include
+         /__w/Ps2k2/Ps2k2/compat
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include
+        End of search list.
+        Compiler executable checksum: d9c4b36b131de21361f7932c64667a46
+        COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_cb6f8.dir/'
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/as -v -EL -march=armv8.2-a+flagm+dotprod+crc+crypto+fp16+rcpc+ssbs+profile+pauth -mabi=lp64 -o CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o /tmp/cciGZP56.s
+        GNU assembler version 2.45.1 (aarch64-none-elf) using BFD version (GNU Binutils) 2.45.1
+        COMPILER_PATH=/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/
+        LIBRARY_PATH=/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/pic/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/lib/pic/:/opt/devkitpro/devkitA64/aarch64-none-elf/lib/pic/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/lib/:/opt/devkitpro/devkitA64/aarch64-none-elf/lib/
+        COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.'
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_cb6f8.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_cb6f8.a  CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_cb6f8.a && :
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:182 (message)"
+      - "/usr/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:14 (project)"
+    message: |
+      Parsed C implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/opt/devkitpro/libounce/include]
+          add: [/opt/devkitpro/portlibs/switch2/include]
+          add: [/__w/Ps2k2/Ps2k2/third_party/kaihen/include]
+          add: [/__w/Ps2k2/Ps2k2/compat]
+          add: [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include]
+          add: [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed]
+          add: [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include]
+        end of search list found
+        collapse include dir [/opt/devkitpro/libounce/include] ==> [/opt/devkitpro/libounce/include]
+        collapse include dir [/opt/devkitpro/portlibs/switch2/include] ==> [/opt/devkitpro/portlibs/switch2/include]
+        collapse include dir [/__w/Ps2k2/Ps2k2/third_party/kaihen/include] ==> [/__w/Ps2k2/Ps2k2/third_party/kaihen/include]
+        collapse include dir [/__w/Ps2k2/Ps2k2/compat] ==> [/__w/Ps2k2/Ps2k2/compat]
+        collapse include dir [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include] ==> [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include]
+        collapse include dir [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed] ==> [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed]
+        collapse include dir [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include] ==> [/opt/devkitpro/devkitA64/aarch64-none-elf/include]
+        implicit include dirs: [/opt/devkitpro/libounce/include;/opt/devkitpro/portlibs/switch2/include;/__w/Ps2k2/Ps2k2/third_party/kaihen/include;/__w/Ps2k2/Ps2k2/compat;/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include;/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed;/opt/devkitpro/devkitA64/aarch64-none-elf/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
+      - "/usr/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:14 (project)"
+    message: |
+      Parsed C implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?))("|,| |$)]
+        ignore line: [Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-uph3SE']
+        ignore line: []
+        ignore line: [Run Build Command(s): /usr/bin/ninja -v cmTC_cb6f8]
+        ignore line: [[1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc   -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat    -v -o CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o -c /usr/share/cmake-3.31/Modules/CMakeCCompilerABI.c]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc]
+        ignore line: [Target: aarch64-none-elf]
+        ignore line: [Configured with: /home/davem/projects/devkitpro/tool-packages/devkita64/gcc/src/gcc-15.2.0/configure --target=aarch64-none-elf --build=x86_64-linux-gnu --host=x86_64-linux-gnu --prefix=/opt/devkitpro/devkitA64 --enable-languages=c,c++,objc,lto --with-gnu-as --with-gnu-ld --with-gcc --with-march=armv8 --enable-cxx-flags=-ffunction-sections --disable-libstdcxx-verbose --enable-poison-system-directories --enable-multilib --enable-threads --disable-win32-registry --disable-nls --disable-debug --disable-libmudflap --disable-libssp --disable-libgomp --disable-libstdcxx-pch --enable-libstdcxx-time --enable-libstdcxx-filesystem-ts --with-newlib=yes --with-native-system-header-dir=/include --with-sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf --enable-lto --disable-tm-clone-registry --disable-__cxa_atexit --with-bugurl=https://devkitpro.org --with-pkgversion=devkitA64 --with-gmp=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-mpfr=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-mpc=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-isl=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-zstd=/opt/devkitpro/crosstools/x86_64-linux-gnu]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 15.2.0 (devkitA64) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_cb6f8.dir/']
+        ignore line: [ /opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/cc1 -quiet -v -imultilib pic -D __SWITCH__ -D __SWITCH2__ -D IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat /usr/share/cmake-3.31/Modules/CMakeCCompilerABI.c -mno-fix-cortex-a53-835769 -mno-fix-cortex-a53-843419 -quiet -dumpdir CMakeFiles/cmTC_cb6f8.dir/ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mtp=soft -mcpu=cortex-a78c+crypto -mtp=soft -mlittle-endian -mabi=lp64 -O2 -version -ftls-model=local-exec -fPIE -ffunction-sections -fdata-sections -o /tmp/cciGZP56.s]
+        ignore line: [GNU C23 (devkitA64) version 15.2.0 (aarch64-none-elf)]
+        ignore line: [	compiled by GNU C version 12.2.0  GMP version 6.2.1  MPFR version 4.1.0  MPC version 1.2.1  isl version isl-0.26-GMP]
+        ignore line: []
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [ignoring duplicate directory "/opt/devkitpro/libounce/include"]
+        ignore line: [ignoring nonexistent directory "/opt/devkitpro/devkitA64/aarch64-none-elf/usr/local/include"]
+        ignore line: [ignoring duplicate directory "/opt/devkitpro/devkitA64/aarch64-none-elf/include"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /opt/devkitpro/libounce/include]
+        ignore line: [ /opt/devkitpro/portlibs/switch2/include]
+        ignore line: [ /__w/Ps2k2/Ps2k2/third_party/kaihen/include]
+        ignore line: [ /__w/Ps2k2/Ps2k2/compat]
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include]
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed]
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include]
+        ignore line: [End of search list.]
+        ignore line: [Compiler executable checksum: d9c4b36b131de21361f7932c64667a46]
+        ignore line: [COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_cb6f8.dir/']
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/as -v -EL -march=armv8.2-a+flagm+dotprod+crc+crypto+fp16+rcpc+ssbs+profile+pauth -mabi=lp64 -o CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o /tmp/cciGZP56.s]
+        ignore line: [GNU assembler version 2.45.1 (aarch64-none-elf) using BFD version (GNU Binutils) 2.45.1]
+        ignore line: [COMPILER_PATH=/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/]
+        ignore line: [LIBRARY_PATH=/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/pic/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/lib/pic/:/opt/devkitpro/devkitA64/aarch64-none-elf/lib/pic/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/lib/:/opt/devkitpro/devkitA64/aarch64-none-elf/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.']
+        ignore line: [[2/2] : && /usr/bin/cmake -E rm -f libcmTC_cb6f8.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_cb6f8.a  CMakeFiles/cmTC_cb6f8.dir/CMakeCCompilerABI.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_cb6f8.a && :]
+        ignore line: []
+        ignore line: []
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:14 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-NCTcSF"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-NCTcSF"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/cmake;/__w/Ps2k2/Ps2k2/cmake"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-NCTcSF'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_93b63
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++   -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat    -v -o CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp
+        Using built-in specs.
+        COLLECT_GCC=/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++
+        Target: aarch64-none-elf
+        Configured with: /home/davem/projects/devkitpro/tool-packages/devkita64/gcc/src/gcc-15.2.0/configure --target=aarch64-none-elf --build=x86_64-linux-gnu --host=x86_64-linux-gnu --prefix=/opt/devkitpro/devkitA64 --enable-languages=c,c++,objc,lto --with-gnu-as --with-gnu-ld --with-gcc --with-march=armv8 --enable-cxx-flags=-ffunction-sections --disable-libstdcxx-verbose --enable-poison-system-directories --enable-multilib --enable-threads --disable-win32-registry --disable-nls --disable-debug --disable-libmudflap --disable-libssp --disable-libgomp --disable-libstdcxx-pch --enable-libstdcxx-time --enable-libstdcxx-filesystem-ts --with-newlib=yes --with-native-system-header-dir=/include --with-sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf --enable-lto --disable-tm-clone-registry --disable-__cxa_atexit --with-bugurl=https://devkitpro.org --with-pkgversion=devkitA64 --with-gmp=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-mpfr=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-mpc=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-isl=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-zstd=/opt/devkitpro/crosstools/x86_64-linux-gnu
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 15.2.0 (devkitA64) 
+        COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_93b63.dir/'
+         /opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/cc1plus -quiet -v -imultilib pic -D __SWITCH__ -D __SWITCH2__ -D IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat /usr/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp -mno-fix-cortex-a53-835769 -mno-fix-cortex-a53-843419 -quiet -dumpdir CMakeFiles/cmTC_93b63.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtp=soft -mcpu=cortex-a78c+crypto -mtp=soft -mlittle-endian -mabi=lp64 -O2 -version -ftls-model=local-exec -fPIE -ffunction-sections -fdata-sections -mno-fix-cortex-a53-835769 -mno-fix-cortex-a53-843419 -o /tmp/ccBidKkH.s
+        GNU C++17 (devkitA64) version 15.2.0 (aarch64-none-elf)
+        	compiled by GNU C version 12.2.0, GMP version 6.2.1, MPFR version 4.1.0, MPC version 1.2.1, isl version isl-0.26-GMP
+        
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        ignoring duplicate directory "/opt/devkitpro/libounce/include"
+        ignoring nonexistent directory "/opt/devkitpro/devkitA64/aarch64-none-elf/usr/local/include"
+        ignoring duplicate directory "/opt/devkitpro/devkitA64/aarch64-none-elf/include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /opt/devkitpro/libounce/include
+         /opt/devkitpro/portlibs/switch2/include
+         /__w/Ps2k2/Ps2k2/third_party/kaihen/include
+         /__w/Ps2k2/Ps2k2/compat
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0/aarch64-none-elf/pic
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0/backward
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include
+        End of search list.
+        Compiler executable checksum: 4985ed8874561bffb73677f192afa59e
+        COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_93b63.dir/'
+         /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/as -v -EL -march=armv8.2-a+flagm+dotprod+crc+crypto+fp16+rcpc+ssbs+profile+pauth -mabi=lp64 -o CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccBidKkH.s
+        GNU assembler version 2.45.1 (aarch64-none-elf) using BFD version (GNU Binutils) 2.45.1
+        COMPILER_PATH=/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/
+        LIBRARY_PATH=/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/pic/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/lib/pic/:/opt/devkitpro/devkitA64/aarch64-none-elf/lib/pic/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/lib/:/opt/devkitpro/devkitA64/aarch64-none-elf/lib/
+        COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.'
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_93b63.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_93b63.a  CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_93b63.a && :
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:182 (message)"
+      - "/usr/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:14 (project)"
+    message: |
+      Parsed CXX implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/opt/devkitpro/libounce/include]
+          add: [/opt/devkitpro/portlibs/switch2/include]
+          add: [/__w/Ps2k2/Ps2k2/third_party/kaihen/include]
+          add: [/__w/Ps2k2/Ps2k2/compat]
+          add: [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0]
+          add: [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0/aarch64-none-elf/pic]
+          add: [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0/backward]
+          add: [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include]
+          add: [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed]
+          add: [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include]
+        end of search list found
+        collapse include dir [/opt/devkitpro/libounce/include] ==> [/opt/devkitpro/libounce/include]
+        collapse include dir [/opt/devkitpro/portlibs/switch2/include] ==> [/opt/devkitpro/portlibs/switch2/include]
+        collapse include dir [/__w/Ps2k2/Ps2k2/third_party/kaihen/include] ==> [/__w/Ps2k2/Ps2k2/third_party/kaihen/include]
+        collapse include dir [/__w/Ps2k2/Ps2k2/compat] ==> [/__w/Ps2k2/Ps2k2/compat]
+        collapse include dir [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0] ==> [/opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/15.2.0]
+        collapse include dir [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0/aarch64-none-elf/pic] ==> [/opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/15.2.0/aarch64-none-elf/pic]
+        collapse include dir [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0/backward] ==> [/opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/15.2.0/backward]
+        collapse include dir [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include] ==> [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include]
+        collapse include dir [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed] ==> [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed]
+        collapse include dir [/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include] ==> [/opt/devkitpro/devkitA64/aarch64-none-elf/include]
+        implicit include dirs: [/opt/devkitpro/libounce/include;/opt/devkitpro/portlibs/switch2/include;/__w/Ps2k2/Ps2k2/third_party/kaihen/include;/__w/Ps2k2/Ps2k2/compat;/opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/15.2.0;/opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/15.2.0/aarch64-none-elf/pic;/opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/15.2.0/backward;/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include;/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed;/opt/devkitpro/devkitA64/aarch64-none-elf/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
+      - "/usr/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:14 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?))("|,| |$)]
+        ignore line: [Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-NCTcSF']
+        ignore line: []
+        ignore line: [Run Build Command(s): /usr/bin/ninja -v cmTC_93b63]
+        ignore line: [[1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++   -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat    -v -o CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++]
+        ignore line: [Target: aarch64-none-elf]
+        ignore line: [Configured with: /home/davem/projects/devkitpro/tool-packages/devkita64/gcc/src/gcc-15.2.0/configure --target=aarch64-none-elf --build=x86_64-linux-gnu --host=x86_64-linux-gnu --prefix=/opt/devkitpro/devkitA64 --enable-languages=c,c++,objc,lto --with-gnu-as --with-gnu-ld --with-gcc --with-march=armv8 --enable-cxx-flags=-ffunction-sections --disable-libstdcxx-verbose --enable-poison-system-directories --enable-multilib --enable-threads --disable-win32-registry --disable-nls --disable-debug --disable-libmudflap --disable-libssp --disable-libgomp --disable-libstdcxx-pch --enable-libstdcxx-time --enable-libstdcxx-filesystem-ts --with-newlib=yes --with-native-system-header-dir=/include --with-sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf --enable-lto --disable-tm-clone-registry --disable-__cxa_atexit --with-bugurl=https://devkitpro.org --with-pkgversion=devkitA64 --with-gmp=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-mpfr=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-mpc=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-isl=/opt/devkitpro/crosstools/x86_64-linux-gnu --with-zstd=/opt/devkitpro/crosstools/x86_64-linux-gnu]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 15.2.0 (devkitA64) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_93b63.dir/']
+        ignore line: [ /opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/cc1plus -quiet -v -imultilib pic -D __SWITCH__ -D __SWITCH2__ -D IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat /usr/share/cmake-3.31/Modules/CMakeCXXCompilerABI.cpp -mno-fix-cortex-a53-835769 -mno-fix-cortex-a53-843419 -quiet -dumpdir CMakeFiles/cmTC_93b63.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mtp=soft -mcpu=cortex-a78c+crypto -mtp=soft -mlittle-endian -mabi=lp64 -O2 -version -ftls-model=local-exec -fPIE -ffunction-sections -fdata-sections -mno-fix-cortex-a53-835769 -mno-fix-cortex-a53-843419 -o /tmp/ccBidKkH.s]
+        ignore line: [GNU C++17 (devkitA64) version 15.2.0 (aarch64-none-elf)]
+        ignore line: [	compiled by GNU C version 12.2.0  GMP version 6.2.1  MPFR version 4.1.0  MPC version 1.2.1  isl version isl-0.26-GMP]
+        ignore line: []
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [ignoring duplicate directory "/opt/devkitpro/libounce/include"]
+        ignore line: [ignoring nonexistent directory "/opt/devkitpro/devkitA64/aarch64-none-elf/usr/local/include"]
+        ignore line: [ignoring duplicate directory "/opt/devkitpro/devkitA64/aarch64-none-elf/include"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /opt/devkitpro/libounce/include]
+        ignore line: [ /opt/devkitpro/portlibs/switch2/include]
+        ignore line: [ /__w/Ps2k2/Ps2k2/third_party/kaihen/include]
+        ignore line: [ /__w/Ps2k2/Ps2k2/compat]
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0]
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0/aarch64-none-elf/pic]
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include/c++/15.2.0/backward]
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include]
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/include-fixed]
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/include]
+        ignore line: [End of search list.]
+        ignore line: [Compiler executable checksum: 4985ed8874561bffb73677f192afa59e]
+        ignore line: [COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_93b63.dir/']
+        ignore line: [ /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/as -v -EL -march=armv8.2-a+flagm+dotprod+crc+crypto+fp16+rcpc+ssbs+profile+pauth -mabi=lp64 -o CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccBidKkH.s]
+        ignore line: [GNU assembler version 2.45.1 (aarch64-none-elf) using BFD version (GNU Binutils) 2.45.1]
+        ignore line: [COMPILER_PATH=/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/libexec/gcc/aarch64-none-elf/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/]
+        ignore line: [LIBRARY_PATH=/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/pic/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/lib/pic/:/opt/devkitpro/devkitA64/aarch64-none-elf/lib/pic/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/:/opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/lib/:/opt/devkitpro/devkitA64/aarch64-none-elf/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-mtp=soft' '-ftls-model=local-exec' '-O2' '-mcpu=cortex-a78c+crypto' '-mtp=soft' '-fPIE' '-ffunction-sections' '-fdata-sections' '-D' '__SWITCH__' '-D' '__SWITCH2__' '-D' 'IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/opt/devkitpro/portlibs/switch2/include' '-isystem' '/opt/devkitpro/libounce/include' '-isystem' '/__w/Ps2k2/Ps2k2/third_party/kaihen/include' '-isystem' '/__w/Ps2k2/Ps2k2/compat' '-v' '-o' 'CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.']
+        ignore line: [[2/2] : && /usr/bin/cmake -E rm -f libcmTC_93b63.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_93b63.a  CMakeFiles/cmTC_93b63.dir/CMakeCXXCompilerABI.cpp.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_93b63.a && :]
+        ignore line: []
+        ignore line: []
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckSourceCompiles.cmake:108 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckLinkerFlag.cmake:37 (cmake_check_source_compiles)"
+      - "/usr/share/cmake-3.31/Modules/CheckPIESupported.cmake:123 (cmake_check_linker_flag)"
+      - "cmake/BuildParameters.cmake:450 (check_pie_supported)"
+      - "CMakeLists.txt:38 (include)"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-WTzOVh"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-WTzOVh"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "CMAKE_C_LINK_PIE_SUPPORTED"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-WTzOVh'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_65f48
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -DCMAKE_C_LINK_PIE_SUPPORTED  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat -o CMakeFiles/cmTC_65f48.dir/src.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-WTzOVh/src.c
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_65f48.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_65f48.a -fPIE -pie CMakeFiles/cmTC_65f48.dir/src.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_65f48.a && :
+        FAILED: libcmTC_65f48.a 
+        : && /usr/bin/cmake -E rm -f libcmTC_65f48.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_65f48.a -fPIE -pie CMakeFiles/cmTC_65f48.dir/src.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_65f48.a && :
+        /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar: invalid option -- 'I'
+        Usage: /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>] [member-name] [count] archive-file file...
+               /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar -M [<mri-script]
+         commands:
+          d            - delete file(s) from the archive
+          m[ab]        - move file(s) in the archive
+          p            - print file(s) found in the archive
+          q[f]         - quick append file(s) to the archive
+          r[ab][f][u]  - replace existing or insert new file(s) into the archive
+          s            - act as ranlib
+          t[O][v]      - display contents of the archive
+          x[o]         - extract file(s) from the archive
+         command specific modifiers:
+          [a]          - put file(s) after [member-name]
+          [b]          - put file(s) before [member-name] (same as [i])
+          [D]          - use zero for timestamps and uids/gids
+          [U]          - use actual timestamps and uids/gids (default)
+          [N]          - use instance [count] of name
+          [f]          - truncate inserted file names
+          [P]          - use full path names when matching
+          [o]          - preserve original dates
+          [O]          - display offsets of files in the archive
+          [u]          - only replace files that are newer than current archive contents
+         generic modifiers:
+          [c]          - do not warn if the library had to be created
+          [s]          - create an archive index (cf. ranlib)
+          [l <text> ]  - specify the dependencies of this library
+          [S]          - do not build a symbol table
+          [T]          - deprecated, use --thin instead
+          [v]          - be verbose
+          [V]          - display the version number
+          @<file>      - read options from <file>
+          --target=BFDNAME - specify the target object format as BFDNAME
+          --output=DIRNAME - specify the output directory for extraction operations
+          --record-libdeps=<text> - specify the dependencies of this library
+          --thin       - make a thin archive
+         optional:
+          --plugin <p> - load the specified plugin
+         emulation options: 
+          No emulation specific options
+        /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar: supported targets: elf64-littleaarch64 elf64-bigaarch64 elf32-littleaarch64 elf32-bigaarch64 elf32-littlearm elf32-bigarm pei-aarch64-little pe-aarch64-little elf64-little elf64-big elf32-little elf32-big srec symbolsrec verilog tekhex binary ihex plugin
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckSourceCompiles.cmake:108 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckLinkerFlag.cmake:37 (cmake_check_source_compiles)"
+      - "/usr/share/cmake-3.31/Modules/CheckPIESupported.cmake:133 (cmake_check_linker_flag)"
+      - "cmake/BuildParameters.cmake:450 (check_pie_supported)"
+      - "CMakeLists.txt:38 (include)"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-3eOSsi"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-3eOSsi"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "CMAKE_C_LINK_NO_PIE_SUPPORTED"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-3eOSsi'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_b6394
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -DCMAKE_C_LINK_NO_PIE_SUPPORTED  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat -o CMakeFiles/cmTC_b6394.dir/src.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-3eOSsi/src.c
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_b6394.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_b6394.a -no-pie CMakeFiles/cmTC_b6394.dir/src.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_b6394.a && :
+        FAILED: libcmTC_b6394.a 
+        : && /usr/bin/cmake -E rm -f libcmTC_b6394.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_b6394.a -no-pie CMakeFiles/cmTC_b6394.dir/src.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_b6394.a && :
+        /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar: invalid option -- 'n'
+        Usage: /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>] [member-name] [count] archive-file file...
+               /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar -M [<mri-script]
+         commands:
+          d            - delete file(s) from the archive
+          m[ab]        - move file(s) in the archive
+          p            - print file(s) found in the archive
+          q[f]         - quick append file(s) to the archive
+          r[ab][f][u]  - replace existing or insert new file(s) into the archive
+          s            - act as ranlib
+          t[O][v]      - display contents of the archive
+          x[o]         - extract file(s) from the archive
+         command specific modifiers:
+          [a]          - put file(s) after [member-name]
+          [b]          - put file(s) before [member-name] (same as [i])
+          [D]          - use zero for timestamps and uids/gids
+          [U]          - use actual timestamps and uids/gids (default)
+          [N]          - use instance [count] of name
+          [f]          - truncate inserted file names
+          [P]          - use full path names when matching
+          [o]          - preserve original dates
+          [O]          - display offsets of files in the archive
+          [u]          - only replace files that are newer than current archive contents
+         generic modifiers:
+          [c]          - do not warn if the library had to be created
+          [s]          - create an archive index (cf. ranlib)
+          [l <text> ]  - specify the dependencies of this library
+          [S]          - do not build a symbol table
+          [T]          - deprecated, use --thin instead
+          [v]          - be verbose
+          [V]          - display the version number
+          @<file>      - read options from <file>
+          --target=BFDNAME - specify the target object format as BFDNAME
+          --output=DIRNAME - specify the output directory for extraction operations
+          --record-libdeps=<text> - specify the dependencies of this library
+          --thin       - make a thin archive
+         optional:
+          --plugin <p> - load the specified plugin
+         emulation options: 
+          No emulation specific options
+        /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar: supported targets: elf64-littleaarch64 elf64-bigaarch64 elf32-littleaarch64 elf32-bigaarch64 elf32-littlearm elf32-bigarm pei-aarch64-little pe-aarch64-little elf64-little elf64-big elf32-little elf32-big srec symbolsrec verilog tekhex binary ihex plugin
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckSourceCompiles.cmake:108 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckLinkerFlag.cmake:37 (cmake_check_source_compiles)"
+      - "/usr/share/cmake-3.31/Modules/CheckPIESupported.cmake:123 (cmake_check_linker_flag)"
+      - "cmake/BuildParameters.cmake:450 (check_pie_supported)"
+      - "CMakeLists.txt:38 (include)"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-CVQTXi"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-CVQTXi"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "CMAKE_CXX_LINK_PIE_SUPPORTED"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-CVQTXi'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_02da9
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ -DCMAKE_CXX_LINK_PIE_SUPPORTED  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -std=gnu++20 -o CMakeFiles/cmTC_02da9.dir/src.cxx.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-CVQTXi/src.cxx
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_02da9.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_02da9.a -fPIE -pie CMakeFiles/cmTC_02da9.dir/src.cxx.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_02da9.a && :
+        FAILED: libcmTC_02da9.a 
+        : && /usr/bin/cmake -E rm -f libcmTC_02da9.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_02da9.a -fPIE -pie CMakeFiles/cmTC_02da9.dir/src.cxx.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_02da9.a && :
+        /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar: invalid option -- 'I'
+        Usage: /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>] [member-name] [count] archive-file file...
+               /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar -M [<mri-script]
+         commands:
+          d            - delete file(s) from the archive
+          m[ab]        - move file(s) in the archive
+          p            - print file(s) found in the archive
+          q[f]         - quick append file(s) to the archive
+          r[ab][f][u]  - replace existing or insert new file(s) into the archive
+          s            - act as ranlib
+          t[O][v]      - display contents of the archive
+          x[o]         - extract file(s) from the archive
+         command specific modifiers:
+          [a]          - put file(s) after [member-name]
+          [b]          - put file(s) before [member-name] (same as [i])
+          [D]          - use zero for timestamps and uids/gids
+          [U]          - use actual timestamps and uids/gids (default)
+          [N]          - use instance [count] of name
+          [f]          - truncate inserted file names
+          [P]          - use full path names when matching
+          [o]          - preserve original dates
+          [O]          - display offsets of files in the archive
+          [u]          - only replace files that are newer than current archive contents
+         generic modifiers:
+          [c]          - do not warn if the library had to be created
+          [s]          - create an archive index (cf. ranlib)
+          [l <text> ]  - specify the dependencies of this library
+          [S]          - do not build a symbol table
+          [T]          - deprecated, use --thin instead
+          [v]          - be verbose
+          [V]          - display the version number
+          @<file>      - read options from <file>
+          --target=BFDNAME - specify the target object format as BFDNAME
+          --output=DIRNAME - specify the output directory for extraction operations
+          --record-libdeps=<text> - specify the dependencies of this library
+          --thin       - make a thin archive
+         optional:
+          --plugin <p> - load the specified plugin
+         emulation options: 
+          No emulation specific options
+        /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar: supported targets: elf64-littleaarch64 elf64-bigaarch64 elf32-littleaarch64 elf32-bigaarch64 elf32-littlearm elf32-bigarm pei-aarch64-little pe-aarch64-little elf64-little elf64-big elf32-little elf32-big srec symbolsrec verilog tekhex binary ihex plugin
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckSourceCompiles.cmake:108 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckLinkerFlag.cmake:37 (cmake_check_source_compiles)"
+      - "/usr/share/cmake-3.31/Modules/CheckPIESupported.cmake:133 (cmake_check_linker_flag)"
+      - "cmake/BuildParameters.cmake:450 (check_pie_supported)"
+      - "CMakeLists.txt:38 (include)"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-th9n3w"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-th9n3w"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "CMAKE_CXX_LINK_NO_PIE_SUPPORTED"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-th9n3w'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_ca2a2
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ -DCMAKE_CXX_LINK_NO_PIE_SUPPORTED  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -std=gnu++20 -o CMakeFiles/cmTC_ca2a2.dir/src.cxx.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-th9n3w/src.cxx
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_ca2a2.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_ca2a2.a -no-pie CMakeFiles/cmTC_ca2a2.dir/src.cxx.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_ca2a2.a && :
+        FAILED: libcmTC_ca2a2.a 
+        : && /usr/bin/cmake -E rm -f libcmTC_ca2a2.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_ca2a2.a -no-pie CMakeFiles/cmTC_ca2a2.dir/src.cxx.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_ca2a2.a && :
+        /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar: invalid option -- 'n'
+        Usage: /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>] [member-name] [count] archive-file file...
+               /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar -M [<mri-script]
+         commands:
+          d            - delete file(s) from the archive
+          m[ab]        - move file(s) in the archive
+          p            - print file(s) found in the archive
+          q[f]         - quick append file(s) to the archive
+          r[ab][f][u]  - replace existing or insert new file(s) into the archive
+          s            - act as ranlib
+          t[O][v]      - display contents of the archive
+          x[o]         - extract file(s) from the archive
+         command specific modifiers:
+          [a]          - put file(s) after [member-name]
+          [b]          - put file(s) before [member-name] (same as [i])
+          [D]          - use zero for timestamps and uids/gids
+          [U]          - use actual timestamps and uids/gids (default)
+          [N]          - use instance [count] of name
+          [f]          - truncate inserted file names
+          [P]          - use full path names when matching
+          [o]          - preserve original dates
+          [O]          - display offsets of files in the archive
+          [u]          - only replace files that are newer than current archive contents
+         generic modifiers:
+          [c]          - do not warn if the library had to be created
+          [s]          - create an archive index (cf. ranlib)
+          [l <text> ]  - specify the dependencies of this library
+          [S]          - do not build a symbol table
+          [T]          - deprecated, use --thin instead
+          [v]          - be verbose
+          [V]          - display the version number
+          @<file>      - read options from <file>
+          --target=BFDNAME - specify the target object format as BFDNAME
+          --output=DIRNAME - specify the output directory for extraction operations
+          --record-libdeps=<text> - specify the dependencies of this library
+          --thin       - make a thin archive
+         optional:
+          --plugin <p> - load the specified plugin
+         emulation options: 
+          No emulation specific options
+        /opt/devkitpro/devkitA64/lib/gcc/aarch64-none-elf/15.2.0/../../../../aarch64-none-elf/bin/ar: supported targets: elf64-littleaarch64 elf64-bigaarch64 elf32-littleaarch64 elf32-bigaarch64 elf32-littlearm elf32-bigarm pei-aarch64-little pe-aarch64-little elf64-little elf64-big elf32-little elf32-big srec symbolsrec verilog tekhex binary ihex plugin
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckSourceCompiles.cmake:108 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/CheckCSourceCompiles.cmake:58 (cmake_check_source_compiles)"
+      - "/usr/share/cmake-3.31/Modules/FindThreads.cmake:97 (CHECK_C_SOURCE_COMPILES)"
+      - "/usr/share/cmake-3.31/Modules/FindThreads.cmake:163 (_threads_check_libc)"
+      - "cmake/SearchForStuff.cmake:7 (find_package)"
+      - "CMakeLists.txt:39 (include)"
+    checks:
+      - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-W1agW0"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-W1agW0"
+    cmakeVariables:
+      CMAKE_CXX_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "11.0"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-W1agW0'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_66112
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -DCMAKE_HAVE_LIBC_PTHREAD  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -fPIE -o CMakeFiles/cmTC_66112.dir/src.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-W1agW0/src.c
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_66112.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_66112.a  CMakeFiles/cmTC_66112.dir/src.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_66112.a && :
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CheckFunctionExists.cmake:93 (try_compile)"
+      - "3rdparty/libzip/CMakeLists.txt:72 (check_function_exists)"
+    checks:
+      - "Looking for fts_open"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-4sequT"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-4sequT"
+    cmakeVariables:
+      CMAKE_CXX_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake;/__w/Ps2k2/Ps2k2/third_party/armsx2/3rdparty/libzip/cmake"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "11.0"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "HAVE_FTS_OPEN"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-4sequT'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_57949
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -D__STDC_WANT_LIB_EXT1__=1  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat -DCHECK_FUNCTION_EXISTS=fts_open -fPIE -o CMakeFiles/cmTC_57949.dir/CheckFunctionExists.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-4sequT/CheckFunctionExists.c
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_57949.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_57949.a  CMakeFiles/cmTC_57949.dir/CheckFunctionExists.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_57949.a && :
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CheckIncludeFile.cmake:99 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/CheckTypeSize.cmake:262 (check_include_file)"
+      - "3rdparty/libzip/CMakeLists.txt:92 (check_type_size)"
+    checks:
+      - "Looking for sys/types.h"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-ugBfPE"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-ugBfPE"
+    cmakeVariables:
+      CMAKE_CXX_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake;/__w/Ps2k2/Ps2k2/third_party/armsx2/3rdparty/libzip/cmake"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "11.0"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "HAVE_SYS_TYPES_H"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-ugBfPE'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_75113
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -D__STDC_WANT_LIB_EXT1__=1  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -fPIE -o CMakeFiles/cmTC_75113.dir/CheckIncludeFile.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-ugBfPE/CheckIncludeFile.c
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_75113.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_75113.a  CMakeFiles/cmTC_75113.dir/CheckIncludeFile.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_75113.a && :
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CheckIncludeFile.cmake:99 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/CheckTypeSize.cmake:263 (check_include_file)"
+      - "3rdparty/libzip/CMakeLists.txt:92 (check_type_size)"
+    checks:
+      - "Looking for stdint.h"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-vG2DJy"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-vG2DJy"
+    cmakeVariables:
+      CMAKE_CXX_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake;/__w/Ps2k2/Ps2k2/third_party/armsx2/3rdparty/libzip/cmake"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "11.0"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "HAVE_STDINT_H"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-vG2DJy'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_98f66
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -D__STDC_WANT_LIB_EXT1__=1  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -fPIE -o CMakeFiles/cmTC_98f66.dir/CheckIncludeFile.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-vG2DJy/CheckIncludeFile.c
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_98f66.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_98f66.a  CMakeFiles/cmTC_98f66.dir/CheckIncludeFile.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_98f66.a && :
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CheckIncludeFile.cmake:99 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/CheckTypeSize.cmake:264 (check_include_file)"
+      - "3rdparty/libzip/CMakeLists.txt:92 (check_type_size)"
+    checks:
+      - "Looking for stddef.h"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-tkv8p1"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-tkv8p1"
+    cmakeVariables:
+      CMAKE_CXX_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake;/__w/Ps2k2/Ps2k2/third_party/armsx2/3rdparty/libzip/cmake"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "11.0"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "HAVE_STDDEF_H"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-tkv8p1'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_ecf86
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -D__STDC_WANT_LIB_EXT1__=1  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -fPIE -o CMakeFiles/cmTC_ecf86.dir/CheckIncludeFile.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-tkv8p1/CheckIncludeFile.c
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_ecf86.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_ecf86.a  CMakeFiles/cmTC_ecf86.dir/CheckIncludeFile.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_ecf86.a && :
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CheckTypeSize.cmake:156 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/CheckTypeSize.cmake:283 (__check_type_size_impl)"
+      - "3rdparty/libzip/CMakeLists.txt:92 (check_type_size)"
+    checks:
+      - "Check size of off_t"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-jbsOTd"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-jbsOTd"
+    cmakeVariables:
+      CMAKE_CXX_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake;/__w/Ps2k2/Ps2k2/third_party/armsx2/3rdparty/libzip/cmake"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "11.0"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "HAVE_SIZEOF_OFF_T"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-jbsOTd'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_18cff
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -D__STDC_WANT_LIB_EXT1__=1  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -fPIE -o CMakeFiles/cmTC_18cff.dir/SIZEOF_OFF_T.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-jbsOTd/SIZEOF_OFF_T.c
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_18cff.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_18cff.a  CMakeFiles/cmTC_18cff.dir/SIZEOF_OFF_T.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_18cff.a && :
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/CheckTypeSize.cmake:156 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/CheckTypeSize.cmake:283 (__check_type_size_impl)"
+      - "3rdparty/libzip/CMakeLists.txt:93 (check_type_size)"
+    checks:
+      - "Check size of size_t"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-ugTzzy"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-ugTzzy"
+    cmakeVariables:
+      CMAKE_CXX_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake;/__w/Ps2k2/Ps2k2/third_party/armsx2/3rdparty/libzip/cmake"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "11.0"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "HAVE_SIZEOF_SIZE_T"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-ugTzzy'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_49bdb
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -D__STDC_WANT_LIB_EXT1__=1  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -fPIE -o CMakeFiles/cmTC_49bdb.dir/SIZEOF_SIZE_T.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-ugTzzy/SIZEOF_SIZE_T.c
+        [2/2] : && /usr/bin/cmake -E rm -f libcmTC_49bdb.a && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ar qc libcmTC_49bdb.a  CMakeFiles/cmTC_49bdb.dir/SIZEOF_SIZE_T.c.o && /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc-ranlib libcmTC_49bdb.a && :
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.31/Modules/Internal/CheckSourceCompiles.cmake:108 (try_compile)"
+      - "/usr/share/cmake-3.31/Modules/CheckCSourceCompiles.cmake:58 (cmake_check_source_compiles)"
+      - "3rdparty/libzip/CMakeLists.txt:103 (check_c_source_compiles)"
+    checks:
+      - "Performing Test HAVE_NULLABLE"
+    directories:
+      source: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-9mUeyV"
+      binary: "/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-9mUeyV"
+    cmakeVariables:
+      CMAKE_CXX_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_C_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat"
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_C_LINK_NO_PIE_SUPPORTED: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec  -L/opt/devkitpro/portlibs/switch2/lib -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libounce/lib"
+      CMAKE_MODULE_PATH: "/__w/Ps2k2/Ps2k2/third_party/armsx2/cmake;/__w/Ps2k2/Ps2k2/third_party/armsx2/3rdparty/libzip/cmake"
+      CMAKE_OSX_DEPLOYMENT_TARGET: "11.0"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+      CMAKE_WARN_DEPRECATED: "FALSE"
+    buildResult:
+      variable: "HAVE_NULLABLE"
+      cached: true
+      stdout: |
+        Change Dir: '/__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-9mUeyV'
+        
+        Run Build Command(s): /usr/bin/ninja -v cmTC_3d0eb
+        [1/2] /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -DHAVE_NULLABLE -D__STDC_WANT_LIB_EXT1__=1  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -fPIE -o CMakeFiles/cmTC_3d0eb.dir/src.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-9mUeyV/src.c
+        FAILED: CMakeFiles/cmTC_3d0eb.dir/src.c.o 
+        /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -DHAVE_NULLABLE -D__STDC_WANT_LIB_EXT1__=1  -mcpu=cortex-a78c+crypto -mtp=soft -fPIC -ftls-model=local-exec -O2 -ffunction-sections -fdata-sections -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -ffunction-sections -fdata-sections -D__SWITCH__ -D__SWITCH2__ -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS -isystem /opt/devkitpro/libounce/include -isystem /opt/devkitpro/portlibs/switch2/include -isystem /opt/devkitpro/libounce/include -isystem /__w/Ps2k2/Ps2k2/third_party/kaihen/include -isystem /__w/Ps2k2/Ps2k2/compat  -fPIE -o CMakeFiles/cmTC_3d0eb.dir/src.c.o -c /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-9mUeyV/src.c
+        /__w/Ps2k2/Ps2k2/third_party/armsx2-build/CMakeFiles/CMakeScratch/TryCompile-9mUeyV/src.c:2:26: error: expected ';', ',' or ')' before 'bar'
+            2 | int foo(char * _Nullable bar);
+              |                          ^~~
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+...
