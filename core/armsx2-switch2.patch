@@ -865,10 +865,10 @@ index 0000000..2be9377
 +} // namespace S2Jit
 diff --git a/common/Switch2/S2Misc.cpp b/common/Switch2/S2Misc.cpp
 new file mode 100644
-index 0000000..968aacc
+index 0000000..e0ce085
 --- /dev/null
 +++ b/common/Switch2/S2Misc.cpp
-@@ -0,0 +1,185 @@
+@@ -0,0 +1,208 @@
 +// SPDX-FileCopyrightText: 2026 Ps2k2
 +// SPDX-License-Identifier: GPL-3.0+
 +//
@@ -1053,6 +1053,29 @@ index 0000000..968aacc
 +extern "C" int flock(int fd, int operation)
 +{
 +	return 0;
++}
++
++// timegm: newlib no la tiene. Días desde 1970 con el algoritmo civil de Howard Hinnant.
++#include <ctime>
++extern "C" time_t timegm(struct tm* tm)
++{
++	long long y = static_cast<long long>(tm->tm_year) + 1900;
++	long long m = tm->tm_mon + 1;
++	// Normaliza el mes
++	y += (m - 1) / 12;
++	m = (m - 1) % 12 + 1;
++	if (m <= 0)
++	{
++		m += 12;
++		y--;
++	}
++	y -= (m <= 2);
++	const long long era = (y >= 0 ? y : y - 399) / 400;
++	const long long yoe = y - era * 400;
++	const long long doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + tm->tm_mday - 1;
++	const long long doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
++	const long long days = era * 146097 + doe - 719468;
++	return static_cast<time_t>(days * 86400 + tm->tm_hour * 3600 + tm->tm_min * 60 + tm->tm_sec);
 +}
 diff --git a/common/Switch2/S2Nx.h b/common/Switch2/S2Nx.h
 new file mode 100644
@@ -1597,8 +1620,24 @@ index 22c2878..867e002 100644
  	EmuFolders::Resources = Path::Combine(EmuFolders::AppRoot, "resources");
  	EmuFolders::DataRoot = EmuFolders::AppRoot;
  	// Normally derived inside SetDataDirectory(), which the libretro path
+diff --git a/pcsx2/CDVD/CDVD.cpp b/pcsx2/CDVD/CDVD.cpp
+index 18d4ba5..227e945 100644
+--- a/pcsx2/CDVD/CDVD.cpp
++++ b/pcsx2/CDVD/CDVD.cpp
+@@ -35,6 +35,11 @@
+ #endif
+ #include <memory>
+ 
++#ifdef __SWITCH__
++// [Ps2k2] newlib no declara timegm (common/Switch2/S2Misc.cpp)
++extern "C" time_t timegm(struct tm* tm);
++#endif
++
+ cdvdStruct cdvd;
+ 
+ u32 PS2CLK = PS2CLK_DEFAULT;
 diff --git a/pcsx2/CMakeLists.txt b/pcsx2/CMakeLists.txt
-index 6bc1bb8..c644d0a 100644
+index 6bc1bb8..e85eae5 100644
 --- a/pcsx2/CMakeLists.txt
 +++ b/pcsx2/CMakeLists.txt
 @@ -409,7 +409,7 @@ set(pcsx2DEV9Sources
@@ -1628,7 +1667,15 @@ index 6bc1bb8..c644d0a 100644
  	list(APPEND pcsx2CatalogSources Catalog/HttpTransportNone.cpp)
  else()
  	list(APPEND pcsx2CatalogSources Catalog/HttpTransportCurl.cpp)
-@@ -1859,6 +1859,20 @@ set_source_files_properties(GS/GSCacheFile.cpp PROPERTIES
+@@ -1454,6 +1454,7 @@ set(pcsx2x86Headers
+ 
+ # ARM64
+ set(pcsx2arm64Sources
++	arm64/VtlbSlowPath-arm64.cpp
+ 	arm64/AsmHelpers.cpp
+ 	arm64/BlockLut-arm64.cpp
+ 	arm64/FPU-divunit-arm64.cpp
+@@ -1859,6 +1860,20 @@ set_source_files_properties(GS/GSCacheFile.cpp PROPERTIES
  	OBJECT_DEPENDS "${ARMSX2_GS_CACHE_ID_DIR}/gs_cache_build_id.h;${ARMSX2_GS_CACHE_ID_DIR}/gs_key_layout_id.h"
  	INCLUDE_DIRECTORIES "${ARMSX2_GS_CACHE_ID_DIR}")
  
@@ -1649,7 +1696,7 @@ index 6bc1bb8..c644d0a 100644
  # common Sources
  target_sources(PCSX2 PRIVATE
  	${pcsx2CDVDSources}
-@@ -1925,13 +1939,13 @@ target_link_libraries(PCSX2_FLAGS INTERFACE
+@@ -1925,13 +1940,13 @@ target_link_libraries(PCSX2_FLAGS INTERFACE
  	libchdr
  	libzip::zip
  	cpuinfo
@@ -1665,7 +1712,7 @@ index 6bc1bb8..c644d0a 100644
  	ZLIB::ZLIB
  	LZ4::LZ4
  	SoundTouch::SoundTouch
-@@ -1971,7 +1985,7 @@ if(WIN32)
+@@ -1971,7 +1986,7 @@ if(WIN32)
  		dwmapi.lib
  		OneCore.lib
  	)
@@ -2183,6 +2230,259 @@ index 9d36f98..f38bf48 100644
  	// sys_icache_invalidate (via HostSys::FlushInstructionCache) is the only
  	// interface that stays correct under iOS dual-map and Legacy W^X, so touched
  	// lines are coalesced into runs, one call per run. A run also invalidates
+diff --git a/pcsx2/arm64/RecStubs.cpp b/pcsx2/arm64/RecStubs.cpp
+index f1cd6bf..7cfad4c 100644
+--- a/pcsx2/arm64/RecStubs.cpp
++++ b/pcsx2/arm64/RecStubs.cpp
+@@ -143,11 +143,11 @@ void vtlb_DynBackpatchLoadStore(uptr code_address, u32 code_size, u32 guest_pc,
+ 		armFlushEEPinsBeforePreserveMostCall(); // emits nothing for the current table
+ 		if (is_load)
+ 		{
+-			armEmitCall((void*)vtlb_memRead128);
++			armEmitCall(vtlbJitRead128Fn());
+ 		}
+ 		else
+ 		{
+-			armEmitCall((void*)vtlb_memWrite128);
++			armEmitCall(vtlbJitWrite128Fn());
+ 		}
+ 		armReloadCycleDelta();
+ 		// vtlb_memRead/Write128 are preserve_most: x9-x15 covers every
+@@ -213,10 +213,10 @@ void vtlb_DynBackpatchLoadStore(uptr code_address, u32 code_size, u32 guest_pc,
+ 		armFlushEEPinsBeforePreserveMostCall(); // emits nothing for the current table
+ 		switch (size_in_bits)
+ 		{
+-			case 8:  armEmitCall((void*)vtlb_memRead<mem8_t>);  break;
+-			case 16: armEmitCall((void*)vtlb_memRead<mem16_t>); break;
+-			case 32: armEmitCall((void*)vtlb_memRead<mem32_t>); break;
+-			case 64: armEmitCall((void*)vtlb_memRead<mem64_t>); break;
++			case 8:  armEmitCall(vtlbJitReadFn<mem8_t>());  break;
++			case 16: armEmitCall(vtlbJitReadFn<mem16_t>()); break;
++			case 32: armEmitCall(vtlbJitReadFn<mem32_t>()); break;
++			case 64: armEmitCall(vtlbJitReadFn<mem64_t>()); break;
+ 			default: break;
+ 		}
+ 		armReloadCycleDelta();
+@@ -313,10 +313,10 @@ void vtlb_DynBackpatchLoadStore(uptr code_address, u32 code_size, u32 guest_pc,
+ 		armFlushEEPinsBeforePreserveMostCall(); // emits nothing for the current table
+ 		switch (size_in_bits)
+ 		{
+-			case 8:  armEmitCall((void*)vtlb_memWrite<mem8_t>);  break;
+-			case 16: armEmitCall((void*)vtlb_memWrite<mem16_t>); break;
+-			case 32: armEmitCall((void*)vtlb_memWrite<mem32_t>); break;
+-			case 64: armEmitCall((void*)vtlb_memWrite<mem64_t>); break;
++			case 8:  armEmitCall(vtlbJitWriteFn<mem8_t>());  break;
++			case 16: armEmitCall(vtlbJitWriteFn<mem16_t>()); break;
++			case 32: armEmitCall(vtlbJitWriteFn<mem32_t>()); break;
++			case 64: armEmitCall(vtlbJitWriteFn<mem64_t>()); break;
+ 			default: pxFailRel("Unsupported store size in backpatch"); break;
+ 		}
+ 		armReloadCycleDelta();
+diff --git a/pcsx2/arm64/VtlbSlowPath-arm64.cpp b/pcsx2/arm64/VtlbSlowPath-arm64.cpp
+new file mode 100644
+index 0000000..52d67ad
+--- /dev/null
++++ b/pcsx2/arm64/VtlbSlowPath-arm64.cpp
+@@ -0,0 +1,147 @@
++// SPDX-FileCopyrightText: 2026 Ps2k2
++// SPDX-License-Identifier: GPL-3.0+
++//
++// Direcciones de las rutas lentas del vtlb para el recompilador ARM64.
++//
++// El JIT llama a vtlb_memRead/Write sin guardar x9-x15 (los "pines" del EE) porque con clang esas
++// funciones llevan __attribute__((preserve_most)). GCC (devkitA64, Switch 2) no tiene ese atributo:
++// ahí el JIT llama a un pequeño puente en ensamblador que guarda x9-x15, llama a la función normal y
++// los restaura, que es exactamente el contrato de preserve_most (x16/x17 y los vectores salvo d8-d15
++// siguen siendo del llamado, igual que con clang).
++
++#include "PrecompiledHeader.h"
++#include "vtlb.h"
++
++#ifdef VTLB_PRESERVE_MOST_THUNKS
++
++extern "C" {
++// Orden: lectura 8/16/32/64/128, escritura 8/16/32/64/128
++void* ps2k2_vtlb_slowpath_targets[10] = {
++	reinterpret_cast<void*>(&vtlb_memRead<mem8_t>),
++	reinterpret_cast<void*>(&vtlb_memRead<mem16_t>),
++	reinterpret_cast<void*>(&vtlb_memRead<mem32_t>),
++	reinterpret_cast<void*>(&vtlb_memRead<mem64_t>),
++	reinterpret_cast<void*>(&vtlb_memRead128),
++	reinterpret_cast<void*>(&vtlb_memWrite<mem8_t>),
++	reinterpret_cast<void*>(&vtlb_memWrite<mem16_t>),
++	reinterpret_cast<void*>(&vtlb_memWrite<mem32_t>),
++	reinterpret_cast<void*>(&vtlb_memWrite<mem64_t>),
++	reinterpret_cast<void*>(&vtlb_memWrite128),
++};
++
++void ps2k2_vtlb_pm_read8();
++void ps2k2_vtlb_pm_read16();
++void ps2k2_vtlb_pm_read32();
++void ps2k2_vtlb_pm_read64();
++void ps2k2_vtlb_pm_read128();
++void ps2k2_vtlb_pm_write8();
++void ps2k2_vtlb_pm_write16();
++void ps2k2_vtlb_pm_write32();
++void ps2k2_vtlb_pm_write64();
++void ps2k2_vtlb_pm_write128();
++}
++
++// Guarda x9-x15 y x30 (64 bytes, la pila sigue alineada a 16), llama por la tabla y restaura.
++#define PS2K2_PM_THUNK(name, idx) \
++	__asm__( \
++		".text\n" \
++		".balign 16\n" \
++		".global " #name "\n" \
++		".type " #name ", %function\n" \
++		#name ":\n" \
++		"	stp x9, x10, [sp, #-64]!\n" \
++		"	stp x11, x12, [sp, #16]\n" \
++		"	stp x13, x14, [sp, #32]\n" \
++		"	stp x15, x30, [sp, #48]\n" \
++		"	adrp x16, ps2k2_vtlb_slowpath_targets\n" \
++		"	add x16, x16, :lo12:ps2k2_vtlb_slowpath_targets\n" \
++		"	ldr x16, [x16, #(" #idx " * 8)]\n" \
++		"	blr x16\n" \
++		"	ldp x15, x30, [sp, #48]\n" \
++		"	ldp x13, x14, [sp, #32]\n" \
++		"	ldp x11, x12, [sp, #16]\n" \
++		"	ldp x9, x10, [sp], #64\n" \
++		"	ret\n" \
++		".size " #name ", . - " #name "\n");
++
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_read8, 0)
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_read16, 1)
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_read32, 2)
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_read64, 3)
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_read128, 4)
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_write8, 5)
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_write16, 6)
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_write32, 7)
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_write64, 8)
++PS2K2_PM_THUNK(ps2k2_vtlb_pm_write128, 9)
++
++template <typename T>
++void* vtlbJitReadFn()
++{
++	if constexpr (sizeof(T) == 1)
++		return reinterpret_cast<void*>(&ps2k2_vtlb_pm_read8);
++	else if constexpr (sizeof(T) == 2)
++		return reinterpret_cast<void*>(&ps2k2_vtlb_pm_read16);
++	else if constexpr (sizeof(T) == 4)
++		return reinterpret_cast<void*>(&ps2k2_vtlb_pm_read32);
++	else
++		return reinterpret_cast<void*>(&ps2k2_vtlb_pm_read64);
++}
++
++template <typename T>
++void* vtlbJitWriteFn()
++{
++	if constexpr (sizeof(T) == 1)
++		return reinterpret_cast<void*>(&ps2k2_vtlb_pm_write8);
++	else if constexpr (sizeof(T) == 2)
++		return reinterpret_cast<void*>(&ps2k2_vtlb_pm_write16);
++	else if constexpr (sizeof(T) == 4)
++		return reinterpret_cast<void*>(&ps2k2_vtlb_pm_write32);
++	else
++		return reinterpret_cast<void*>(&ps2k2_vtlb_pm_write64);
++}
++
++void* vtlbJitRead128Fn()
++{
++	return reinterpret_cast<void*>(&ps2k2_vtlb_pm_read128);
++}
++
++void* vtlbJitWrite128Fn()
++{
++	return reinterpret_cast<void*>(&ps2k2_vtlb_pm_write128);
++}
++
++#else
++
++template <typename T>
++void* vtlbJitReadFn()
++{
++	return reinterpret_cast<void*>(&vtlb_memRead<T>);
++}
++
++template <typename T>
++void* vtlbJitWriteFn()
++{
++	return reinterpret_cast<void*>(&vtlb_memWrite<T>);
++}
++
++void* vtlbJitRead128Fn()
++{
++	return reinterpret_cast<void*>(&vtlb_memRead128);
++}
++
++void* vtlbJitWrite128Fn()
++{
++	return reinterpret_cast<void*>(&vtlb_memWrite128);
++}
++
++#endif
++
++template void* vtlbJitReadFn<mem8_t>();
++template void* vtlbJitReadFn<mem16_t>();
++template void* vtlbJitReadFn<mem32_t>();
++template void* vtlbJitReadFn<mem64_t>();
++template void* vtlbJitWriteFn<mem8_t>();
++template void* vtlbJitWriteFn<mem16_t>();
++template void* vtlbJitWriteFn<mem32_t>();
++template void* vtlbJitWriteFn<mem64_t>();
+diff --git a/pcsx2/arm64/recVTLB-arm64.cpp b/pcsx2/arm64/recVTLB-arm64.cpp
+index 2148e50..8c988e3 100644
+--- a/pcsx2/arm64/recVTLB-arm64.cpp
++++ b/pcsx2/arm64/recVTLB-arm64.cpp
+@@ -107,10 +107,10 @@ static void vtlbSoftmemRead(int addr_wreg, u32 bits, bool sign)
+ 	armFlushEEPinsBeforePreserveMostCall(); // lazy-dirty seam twin — emits nothing today
+ 	switch (bits)
+ 	{
+-		case 8:  armEmitCall((void*)vtlb_memRead<mem8_t>);  break;
+-		case 16: armEmitCall((void*)vtlb_memRead<mem16_t>); break;
+-		case 32: armEmitCall((void*)vtlb_memRead<mem32_t>); break;
+-		case 64: armEmitCall((void*)vtlb_memRead<mem64_t>); break;
++		case 8:  armEmitCall(vtlbJitReadFn<mem8_t>());  break;
++		case 16: armEmitCall(vtlbJitReadFn<mem16_t>()); break;
++		case 32: armEmitCall(vtlbJitReadFn<mem32_t>()); break;
++		case 64: armEmitCall(vtlbJitReadFn<mem64_t>()); break;
+ 	}
+ 	armReloadCycleDelta();
+ 	// vtlb_memRead is preserve_most: the spared x9-x15 range covers every
+@@ -181,10 +181,10 @@ static void vtlbSoftmemWrite(int addr_wreg, int value_reg, u32 bits)
+ 	armFlushEEPinsBeforePreserveMostCall(); // lazy-dirty seam twin — emits nothing today
+ 	switch (bits)
+ 	{
+-		case 8:  armEmitCall((void*)vtlb_memWrite<mem8_t>);  break;
+-		case 16: armEmitCall((void*)vtlb_memWrite<mem16_t>); break;
+-		case 32: armEmitCall((void*)vtlb_memWrite<mem32_t>); break;
+-		case 64: armEmitCall((void*)vtlb_memWrite<mem64_t>); break;
++		case 8:  armEmitCall(vtlbJitWriteFn<mem8_t>());  break;
++		case 16: armEmitCall(vtlbJitWriteFn<mem16_t>()); break;
++		case 32: armEmitCall(vtlbJitWriteFn<mem32_t>()); break;
++		case 64: armEmitCall(vtlbJitWriteFn<mem64_t>()); break;
+ 	}
+ 	armReloadCycleDelta();
+ 	// preserve_most seam — emits nothing; see vtlbSoftmemRead.
+@@ -910,7 +910,7 @@ static void vtlbSoftmemRead128(int addr_wreg)
+ 	// See vtlbSoftmemRead for the RECCYCLE coherence rationale.
+ 	armFlushCycleDelta();
+ 	armFlushEEPinsBeforePreserveMostCall(); // lazy-dirty seam twin — emits nothing today
+-	armEmitCall((void*)vtlb_memRead128);
++	armEmitCall(vtlbJitRead128Fn());
+ 	armReloadCycleDelta();
+ 	// preserve_most seam — emits nothing; see vtlbSoftmemRead (q0 untouched).
+ 	armReloadEEPinsAfterPreserveMostCall();
+@@ -945,7 +945,7 @@ static void vtlbSoftmemWrite128(int addr_wreg)
+ 	// See vtlbSoftmemRead for the RECCYCLE coherence rationale.
+ 	armFlushCycleDelta();
+ 	armFlushEEPinsBeforePreserveMostCall(); // lazy-dirty seam twin — emits nothing today
+-	armEmitCall((void*)vtlb_memWrite128);
++	armEmitCall(vtlbJitWrite128Fn());
+ 	armReloadCycleDelta();
+ 	// preserve_most seam — emits nothing; see vtlbSoftmemRead.
+ 	armReloadEEPinsAfterPreserveMostCall();
 diff --git a/pcsx2/vtlb.cpp b/pcsx2/vtlb.cpp
 index 39153a5..f8637d3 100644
 --- a/pcsx2/vtlb.cpp
@@ -2226,3 +2526,37 @@ index 39153a5..f8637d3 100644
  	if (m_PageProtectInfo[rampage].Mode == ProtMode_Write)
  		return; // skip town if we're already protected.
  
+diff --git a/pcsx2/vtlb.h b/pcsx2/vtlb.h
+index 4706a2f..5e797f6 100644
+--- a/pcsx2/vtlb.h
++++ b/pcsx2/vtlb.h
+@@ -106,6 +106,11 @@ extern bool vtlb_IsFaultingPC(u32 guest_pc);
+ #ifdef ARCH_ARM64
+ #if defined(__has_attribute) && __has_attribute(preserve_most)
+ #define VTLB_PRESERVE_MOST __attribute__((preserve_most))
++#elif defined(__SWITCH__) && defined(__GNUC__)
++// [Ps2k2] GCC (devkitA64) no tiene preserve_most: el JIT llama a puentes en ensamblador que guardan
++// x9-x15 alrededor de la función normal (arm64/VtlbSlowPath-arm64.cpp). Mismo contrato.
++#define VTLB_PRESERVE_MOST
++#define VTLB_PRESERVE_MOST_THUNKS 1
+ #else
+ // Hard requirement, not an optimization: the arm64 recompiler emits calls to
+ // these dispatchers assuming the preserve_most contract (x9-x15 spared) and
+@@ -129,6 +134,17 @@ template< typename DataType >
+ extern void VTLB_PRESERVE_MOST vtlb_memWrite(u32 mem, DataType value);
+ extern void TAKES_R128 VTLB_PRESERVE_MOST vtlb_memWrite128(u32 mem, r128 value);
+ 
++#ifdef ARCH_ARM64
++// Direcciones que el recompilador ARM64 llama para las rutas lentas (con el contrato preserve_most).
++// Con clang son las propias vtlb_memRead/Write; con GCC, sus puentes (arm64/VtlbSlowPath-arm64.cpp).
++template <typename DataType>
++void* vtlbJitReadFn();
++template <typename DataType>
++void* vtlbJitWriteFn();
++void* vtlbJitRead128Fn();
++void* vtlbJitWrite128Fn();
++#endif
++
+ // "Safe" variants of vtlb, designed for external tools.
+ // These routines only access the various RAM, and will not call handlers
+ // which has the potential to change hardware state.
