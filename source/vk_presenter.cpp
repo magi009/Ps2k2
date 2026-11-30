@@ -201,7 +201,7 @@ void VkPresenter::releaseCoreDevice() {
     LOGI("[vk] liberando el dispositivo del núcleo");
     destroyDeviceObjects();
     destroyDevice();
-    createOwnDevice();
+    if (!createOwnDevice()) { dead_ = true; LOGI("[vk] no se pudo crear un dispositivo nuevo tras soltar el del núcleo"); return; }
     createDeviceObjects();
 }
 

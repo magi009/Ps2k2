@@ -83,7 +83,12 @@ int main(int argc, char** argv) {
         // La GPU se cayó con el juego: se cierra, el frontend crea un dispositivo nuevo y se avisa en el menú
         if (core.loaded() && video.gpuLost()) {
             LOGI("[main] GPU perdida: se cierra el juego y se recrea el dispositivo");
+            svcSleepThread(2500000000ULL);   // el hilo del GS termina de esperar su envío y escribe qué dibujo falló
             core.unloadGame();
+            if (video.gpuDead()) {
+                LOGI("[main] la GPU no se pudo recuperar: Ps2k2 se cierra (el registro tiene el detalle)");
+                break;
+            }
             menu.open = true;
             menu.setError("La GPU de la Switch 2 dejó de responder con este juego. Prueba en Ajustes > GS "
                           "\"Compatibilidad de GPU: máxima\" o el renderizador Software, y manda logs/ps2k2.log.");

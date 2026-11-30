@@ -482,10 +482,10 @@ index 8bb2e79..3b377cb 100644
  {
 diff --git a/common/Switch2/S2Gpu.h b/common/Switch2/S2Gpu.h
 new file mode 100644
-index 0000000..bea66cb
+index 0000000..195ae1c
 --- /dev/null
 +++ b/common/Switch2/S2Gpu.h
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,33 @@
 +// SPDX-FileCopyrightText: 2026 Ps2k2
 +// SPDX-License-Identifier: GPL-3.0+
 +//
@@ -507,6 +507,12 @@ index 0000000..bea66cb
 +
 +	/// Envíos del GS que se comprueban esperando a la GPU: así un fallo dice qué envío lo causó.
 +	inline constexpr unsigned kCheckedSubmits = 240;
++
++	/// Dibujos del GS que se envían y se esperan uno a uno al empezar (diagnóstico de caídas de la GPU).
++	inline int draw_checks_left = 2000;
++	inline unsigned draw_index = 0;
++	inline bool check_next_submit = false;
++	inline char draw_desc[320] = {};
 +
 +	inline const char* Name(int l)
 +	{
@@ -1985,7 +1991,7 @@ index b8971df..a385b4c 100644
  static void* gsGetWritableCodePtr(void* rx_ptr) { return rx_ptr; }
  #endif
 diff --git a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
-index 5b6dfe8..520955b 100644
+index 5b6dfe8..af49bbc 100644
 --- a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
 +++ b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
 @@ -68,6 +68,9 @@ namespace
@@ -1998,7 +2004,15 @@ index 5b6dfe8..520955b 100644
  #include "common/ModuleMap.h"
  #include "common/Path.h"
  #include "common/ScopedGuard.h"
-@@ -1378,6 +1381,27 @@ void GSDeviceVK::ResolveDeviceIdentity(u32 max_push_descriptors)
+@@ -90,6 +93,7 @@ namespace
+ #include <mutex>
+ #include <optional>
+ #include <sstream>
++#include <cstdio>
+ #include <utility>
+ 
+ #ifdef __ANDROID__
+@@ -1378,6 +1382,27 @@ void GSDeviceVK::ResolveDeviceIdentity(u32 max_push_descriptors)
  		driver_context);
  	m_device_rules =
  		GpuProfileDetector::ResolveVulkanDeviceRules(m_gpu_profile, driver_context, m_device_properties.deviceName);
@@ -2026,7 +2040,7 @@ index 5b6dfe8..520955b 100644
  }
  
  bool GSDeviceVK::CreateAllocator()
-@@ -2158,6 +2182,9 @@ void GSDeviceVK::SubmitCommandBuffer(VKSwapChain* present_swap_chain)
+@@ -2158,6 +2183,9 @@ void GSDeviceVK::SubmitCommandBuffer(VKSwapChain* present_swap_chain)
  	{
  		resources.spin_id = -1;
  	}
@@ -2036,7 +2050,7 @@ index 5b6dfe8..520955b 100644
  	m_command_buffer_render_passes = 0;
  
  	if (present_swap_chain != VK_NULL_HANDLE && m_spinning_supported)
-@@ -2219,15 +2246,40 @@ void GSDeviceVK::SubmitCommandBuffer(VKSwapChain* present_swap_chain)
+@@ -2219,15 +2247,42 @@ void GSDeviceVK::SubmitCommandBuffer(VKSwapChain* present_swap_chain)
  	// on the write-combined road -- each of these calls returns on a compare.
  	FlushStreamRingWrites();
  
@@ -2059,7 +2073,7 @@ index 5b6dfe8..520955b 100644
  	}
 +#ifdef __SWITCH__
 +	// Los primeros envíos se esperan uno a uno: si la GPU se cae, el registro dice cuál fue y qué llevaba.
-+	if (s2_index < S2Gpu::kCheckedSubmits)
++	if (s2_index < S2Gpu::kCheckedSubmits || std::exchange(S2Gpu::check_next_submit, false))
 +	{
 +		const VkResult wr = vkWaitForFences(m_device, 1, &resources.fence, VK_TRUE, 2000000000ull);
 +		if (wr != VK_SUCCESS)
@@ -2067,8 +2081,10 @@ index 5b6dfe8..520955b 100644
 +			Console.Error("(S2Gpu) La GPU falló en el envío %u del GS (%d): %u pasadas, %s, nivel %s",
 +				s2_index, static_cast<int>(wr), s2_passes, resources.init_buffer_used ? "con subidas" : "sin subidas",
 +				S2Gpu::Name(S2Gpu::level));
++			Console.Error("(S2Gpu) Último dibujo enviado: %s", S2Gpu::draw_desc[0] ? S2Gpu::draw_desc : "ninguno (presentación)");
 +			if (wr == VK_ERROR_DEVICE_LOST)
 +				ReportDeviceFault();
++			S2Gpu::draw_checks_left = 0;
 +		}
 +		else if (s2_index < 4 || s2_index == S2Gpu::kCheckedSubmits - 1)
 +			Console.WriteLn("(S2Gpu) Envío %u del GS correcto (%u pasadas)", s2_index, s2_passes);
@@ -2077,6 +2093,93 @@ index 5b6dfe8..520955b 100644
  
  	if (spin_cycles != 0)
  		SubmitSpinCommand(m_current_frame, spin_cycles);
+@@ -10161,6 +10216,57 @@ bool GSDeviceVK::DateCopyLive(const GSHWDrawConfig& config)
+ }
+ 
+ void GSDeviceVK::DoRenderHW(GSHWDrawConfig& config)
++{
++	DoRenderHWImpl(config);
++#ifdef __SWITCH__
++	S2AfterDraw(config, "hw");
++#endif
++}
++
++void GSDeviceVK::DoDrawRow(GSHWDrawConfig& config, GSRowDeviceCache& cache)
++{
++#ifdef __SWITCH__
++	// Mientras se comprueba dibujo a dibujo, cada fila va por el camino completo (que ya se comprueba en DoRenderHW).
++	if (S2Gpu::draw_checks_left > 0)
++	{
++		DoRenderHW(config);
++		return;
++	}
++#endif
++	DoDrawRowImpl(config, cache);
++}
++
++#ifdef __SWITCH__
++// Diagnóstico de Switch 2: los primeros dibujos del GS se envían y se esperan uno a uno. Si la GPU se cae, el registro
++// dice qué dibujo lo hizo (sus selectores de shader, topología, destino y lecturas del destino).
++void GSDeviceVK::S2AfterDraw(const GSHWDrawConfig& config, const char* kind)
++{
++	if (S2Gpu::draw_checks_left <= 0)
++		return;
++	S2Gpu::draw_checks_left--;
++	S2Gpu::draw_index++;
++	std::snprintf(S2Gpu::draw_desc, sizeof(S2Gpu::draw_desc),
++		"dibujo %u (%s): %s vs=%04x ps=%016llx:%016llx rt=%s%dx%d ds=%s tex=%s%s idx=%u blend=%u/%u/%u date=%u "
++		"barrera=%u/%u hazard=%u alpha2=%u colclip=%u",
++		S2Gpu::draw_index, kind, GSGetTopologyName(config.topology), static_cast<unsigned>(config.vs.key),
++		static_cast<unsigned long long>(config.ps.key_lo), static_cast<unsigned long long>(config.ps.key_hi),
++		config.rt ? "" : "-", config.rt ? config.rt->GetWidth() : 0, config.rt ? config.rt->GetHeight() : 0,
++		config.ds ? "sí" : "no", config.tex ? "sí" : "no", config.pal ? "+pal" : "", config.nindices,
++		static_cast<unsigned>(config.blend.enable), static_cast<unsigned>(config.blend.src_factor),
++		static_cast<unsigned>(config.blend.dst_factor), static_cast<unsigned>(config.destination_alpha),
++		static_cast<unsigned>(config.require_one_barrier), static_cast<unsigned>(config.require_full_barrier),
++		static_cast<unsigned>(config.tex_hazard), static_cast<unsigned>(config.alpha_second_pass.enable),
++		static_cast<unsigned>(config.colclip_mode));
++	if (S2Gpu::draw_index <= 3)
++		Console.WriteLn("(S2Gpu) %s", S2Gpu::draw_desc);
++	S2Gpu::check_next_submit = true;
++	ExecuteCommandBuffer(false);
++	if (S2Gpu::draw_checks_left == 0)
++		Console.WriteLn("(S2Gpu) %u dibujos comprobados uno a uno sin fallos de la GPU", S2Gpu::draw_index);
++}
++#endif
++
++void GSDeviceVK::DoRenderHWImpl(GSHWDrawConfig& config)
+ {
+ 	// What the draw writes makes those bits of the kept target copy stale (GSRunSnapshot.h). The draw's own decision
+ 	// reads the set as it stood before.
+@@ -11124,7 +11230,7 @@ VkPipeline GSDeviceVK::RowPipeline(GSHWDrawConfig& config, GSRowDeviceCache& cac
+ 	return pipeline;
+ }
+ 
+-void GSDeviceVK::DoDrawRow(GSHWDrawConfig& config, GSRowDeviceCache& cache)
++void GSDeviceVK::DoDrawRowImpl(GSHWDrawConfig& config, GSRowDeviceCache& cache)
+ {
+ 	GSTextureVK* draw_rt;
+ 	GSTextureVK* draw_ds;
+diff --git a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.h b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.h
+index a62a07f..b46348d 100644
+--- a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.h
++++ b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.h
+@@ -1074,10 +1074,15 @@ public:
+ 	bool BindDrawPipeline(const PipelineSelector& p);
+ 
+ 	void DoRenderHW(GSHWDrawConfig& config) override;
++	void DoRenderHWImpl(GSHWDrawConfig& config);
++#ifdef __SWITCH__
++	void S2AfterDraw(const GSHWDrawConfig& config, const char* kind);
++#endif
+ 	/// A draw of a known state (GSDrawRow.h), drawn now. A plain draw into the open pass's own targets, with nothing
+ 	/// pending on them or on its textures, takes DoRenderHW's plain path with the entry's pipeline remembered; any other
+ 	/// draw goes through RenderHW.
+ 	void DoDrawRow(GSHWDrawConfig& config, GSRowDeviceCache& cache) override;
++	void DoDrawRowImpl(GSHWDrawConfig& config, GSRowDeviceCache& cache);
+ 	// The row emitter's backend (GSRunEmitterVK.h).
+ 	bool RowsJoin(GSHWDrawConfig& config, GSRowDeviceCache& cache) override;
+ 	void RowsRecordOpen() override;
 diff --git a/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp b/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp
 index 417fe95..2dc1407 100644
 --- a/pcsx2/GS/Renderers/Vulkan/VKLoader.cpp

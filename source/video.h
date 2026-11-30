@@ -49,6 +49,7 @@ public:
 
     bool isVulkan() const { return vk_ != nullptr; }
     bool gpuLost() const;
+    bool gpuDead() const;
     retro_hw_render_interface_vulkan* vkInterface();
     void resetCoreImage();
     void vkReleaseCoreDevice();

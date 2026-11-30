@@ -432,6 +432,7 @@ void Video::extraPresent() {
 }
 retro_hw_render_interface_vulkan* Video::vkInterface() { return vk_ ? vk_->iface() : nullptr; }
 bool Video::gpuLost() const { return vk_ && vk_->deviceLost(); }
+bool Video::gpuDead() const { return vk_ && vk_->deviceDead(); }
 void Video::vkReleaseCoreDevice() { if (vk_) vk_->releaseCoreDevice(); }
 bool Video::vkAdoptCoreDevice(const retro_hw_render_context_negotiation_interface_vulkan* neg) {
     return vk_ && vk_->adoptCoreDevice(neg);
